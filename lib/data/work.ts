@@ -47,19 +47,6 @@ export const WORK_ITEMS: WorkItem[] = [
     status: "Flagship",
   },
   {
-    slug: "resigna",
-    href: null, // case study lives on the resigna-case-study branch; set to "/work/resigna" once merged
-    tag: "AI research tool",
-    title: "Resigna",
-    role: "Designer · built by directing AI coding agents",
-    timeline: "2026",
-    summary:
-      "An AI research tool for UX researchers that keeps an evidence chain from a participant quote to the decision it supports.",
-    impact: "Live product. No usage figures published yet.",
-    featured: true,
-    status: "Live",
-  },
-  {
     slug: "meld",
     href: null, // no case study page yet
     tag: "Design system",
@@ -95,6 +82,7 @@ export const WORK_ITEMS: WorkItem[] = [
     thumbnail: "/projects/resigna/resigna-source-evidence.png",
     thumbnailAlt: "Resigna source page with an interview transcript beside the evidence cards extracted from it.",
     featured: true,
+    status: "Live",
   },
   {
     slug: "universal-ai",

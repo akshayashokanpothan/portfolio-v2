@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow, SectionHeading } from "@/components/ui/SectionHeading";
-import { Pill } from "@/components/ui/Pill";
 import { Callout, StatPop } from "@/components/ui/CaseStudyPrimitives";
 import { COLORS, fontBody, fontDisplay, fontMono } from "@/lib/tokens";
 import { ViewToggle, type CaseStudyView } from "@/components/case-study/shared/ViewToggle";
@@ -192,39 +191,54 @@ const LEARNINGS = [
 function Figure({ src, alt, caption, w, h, narrow }: { src: string; alt: string; caption: string; w: number; h: number; narrow?: boolean }) {
   return (
     <figure style={{ margin: "32px 0 0", maxWidth: narrow ? 520 : 1040 }}>
-      <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 12, overflow: "hidden", background: COLORS.surface, boxShadow: "0 24px 60px -24px rgba(20,24,28,0.22)" }}>
+      <div className="bp-shot">
+        <span className="bp-corner bp-corner-tl" aria-hidden="true" />
+        <span className="bp-corner bp-corner-br" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${IMG}/${src}`} alt={alt} width={w} height={h} loading="lazy" style={{ display: "block", width: "100%", height: "auto" }} />
       </div>
-      <figcaption style={{ fontFamily: fontBody, fontSize: 13.5, color: COLORS.muted, marginTop: 12, lineHeight: 1.5 }}>{caption}</figcaption>
+      <figcaption style={{ fontFamily: fontBody, fontSize: 13.5, color: COLORS.muted, marginTop: 14, lineHeight: 1.5 }}>
+        <span style={{ fontFamily: fontMono, fontSize: 11, letterSpacing: "0.06em", color: COLORS.accent, marginRight: 8 }}>FIG.</span>
+        {caption}
+      </figcaption>
     </figure>
   );
 }
 
 function Hero({ view, onChange }: { view: CaseStudyView; onChange: (v: CaseStudyView) => void }) {
   return (
-    <section style={{ padding: "160px 0 56px" }}>
+    <section style={{ padding: "8px 0 56px" }}>
       <Container>
-        <Link href="/" style={{ fontFamily: fontBody, fontSize: 14, color: COLORS.accent, textDecoration: "none" }}>← Back to all work</Link>
-        <div style={{ marginTop: 32 }}>
-          <Pill>AI research tool · Independent product</Pill>
-        </div>
-        <h1 style={{ fontFamily: fontDisplay, fontSize: "clamp(36px, 5vw, 56px)", lineHeight: 1.05, color: COLORS.ink, margin: "20px 0 0", maxWidth: 880, letterSpacing: "-0.02em" }}>
-          Resigna
-        </h1>
-        <p style={{ ...bodyStyle, fontSize: 19, marginTop: 20 }}>{SUMMARY}</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginTop: 32 }}>
-          {[
-            ["Role", "Product designer and director of the AI build agents"],
-            ["Timeline", "Late Nov – 9 Dec 2026"],
-            ["Platform", "Web app and FigJam plugin"],
-            ["Status", "Live: Free, Pro and Atlas plans, with a beta channel"],
-          ].map(([k, v]) => (
-            <div key={k} style={{ borderTop: `1px solid ${COLORS.borderStrong}`, paddingTop: 12 }}>
-              <div style={labelStyle}>{k}</div>
-              <div style={{ fontFamily: fontBody, fontSize: 15, color: COLORS.ink, marginTop: 6 }}>{v}</div>
-            </div>
-          ))}
+        <div className="bp-panel bp-cs-hero">
+          <Link href="/#work" className="bp-back">← Back to all work</Link>
+          <div style={{ fontFamily: fontMono, fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,255,255,0.78)", marginTop: 36 }}>
+            Fig. 01 · AI research tool · Independent product · Live
+          </div>
+          <h1 style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: "clamp(48px, 8vw, 104px)", lineHeight: 0.95, letterSpacing: "-0.05em", color: COLORS.white, margin: "18px 0 0" }}>
+            Resigna
+          </h1>
+          <p style={{ fontFamily: fontBody, fontSize: 19, lineHeight: 1.6, color: "rgba(255,255,255,0.88)", margin: "22px 0 0", maxWidth: 720 }}>{SUMMARY}</p>
+          <div className="bp-chain" aria-label="The evidence chain, from source to decision">
+            {CHAIN.map((c, i) => (
+              <span key={c} style={{ display: "inline-flex", alignItems: "center" }}>
+                <span className={i === CHAIN.length - 1 ? "bp-chain-node bp-chain-end" : "bp-chain-node"}>{c}</span>
+                {i < CHAIN.length - 1 && <span className="bp-chain-link bp-flow" aria-hidden="true" />}
+              </span>
+            ))}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginTop: 40 }}>
+            {[
+              ["Role", "Product designer and director of the AI build agents"],
+              ["Timeline", "Late Nov – 9 Dec 2026"],
+              ["Platform", "Web app and FigJam plugin"],
+              ["Status", "Live: Free, Pro and Atlas plans, with a beta channel"],
+            ].map(([k, v]) => (
+              <div key={k} style={{ borderTop: "1px solid rgba(255,255,255,0.35)", paddingTop: 12 }}>
+                <div style={{ ...labelStyle, color: "rgba(255,255,255,0.7)" }}>{k}</div>
+                <div style={{ fontFamily: fontBody, fontSize: 15, color: COLORS.white, marginTop: 6, lineHeight: 1.45 }}>{v}</div>
+              </div>
+            ))}
+          </div>
         </div>
         <Figure
           src="resigna-source-evidence.png" w={2880} h={1800}
@@ -291,8 +305,8 @@ function DecisionsSection({ items }: { items: typeof DECISIONS }) {
         <SectionHeading eyebrow="Key decisions" title="Decisions and trade-offs" maxWidth={620} />
         <div style={{ display: "grid", gap: 40, marginTop: 40 }}>
           {items.map((d, i) => (
-            <div key={d.title} style={{ display: "grid", gridTemplateColumns: "56px 1fr", gap: 16 }}>
-              <div style={{ fontFamily: fontMono, fontSize: 13, color: COLORS.accent }}>{String(i + 1).padStart(2, "0")}</div>
+            <div key={d.title} className="bp-decision">
+              <div style={{ fontFamily: fontMono, fontSize: 12, color: COLORS.accent }}>D{String(i + 1).padStart(2, "0")}</div>
               <div>
                 <h3 style={{ fontFamily: fontDisplay, fontSize: 20, color: COLORS.ink, margin: 0 }}>{d.title}</h3>
                 <p style={{ ...bodyStyle, marginTop: 8, fontSize: 15 }}>{d.decision}</p>
@@ -350,11 +364,11 @@ function Full() {
         <Container>
           <SectionHeading eyebrow="The vision" title="Connected knowledge, not another repository" maxWidth={620} />
           <p style={bodyStyle}>Resigna sits between collecting research and making decisions. Its value is the chain that links everything: pick any insight and you can walk back to the quote, the participant, the source and the study.</p>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 28 }}>
+          <div className="bp-chain bp-chain-light">
             {CHAIN.map((c, i) => (
-              <span key={c} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <span style={{ fontFamily: fontMono, fontSize: 13, color: COLORS.ink, background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "6px 10px" }}>{c}</span>
-                {i < CHAIN.length - 1 && <span aria-hidden="true" style={{ color: COLORS.muted }}>→</span>}
+              <span key={c} style={{ display: "inline-flex", alignItems: "center" }}>
+                <span className={i === CHAIN.length - 1 ? "bp-chain-node bp-chain-end" : "bp-chain-node"}>{c}</span>
+                {i < CHAIN.length - 1 && <span className="bp-chain-link bp-flow" aria-hidden="true" />}
               </span>
             ))}
           </div>
@@ -473,6 +487,10 @@ function Full() {
         <Container>
           <Eyebrow>What is next</Eyebrow>
           <p style={bodyStyle}>Onboarding with a sample project, a real landing page, privacy and operations work, comments, and a planning module for studies and interview guides.</p>
+          <Link href="/work/factweavers" className="bp-next">
+            <span style={{ fontFamily: fontMono, fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase", color: COLORS.muted }}>Next figure</span>
+            <span style={{ fontFamily: fontDisplay, fontWeight: 600, fontSize: 28, color: COLORS.ink }}>FactWeavers AI →</span>
+          </Link>
         </Container>
       </section>
     </>

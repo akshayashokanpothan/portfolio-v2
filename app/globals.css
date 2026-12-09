@@ -254,3 +254,79 @@ a.bp-row:hover { padding-left: 8px; }
 .bp-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 1024px) { .bp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .bp-figs { grid-template-columns: 1fr; } }
+
+/* Case study pages in the blueprint language */
+.bp-panel {
+  border-radius: 20px;
+  background-color: #1F6F5C;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.bp-cs-hero { padding: 48px 56px 56px; }
+.bp-back {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.85;
+}
+.bp-back:hover { opacity: 1; }
+.bp-cs-hero a:focus-visible { outline-color: #fff; }
+.bp-shot {
+  position: relative;
+  border: 1px solid #E4E4DE;
+  border-radius: 4px;
+  background: #F3F2ED;
+  box-shadow: 0 24px 60px -24px rgba(20, 24, 28, 0.22);
+}
+.bp-shot img { border-radius: 4px; }
+.bp-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 10px;
+  margin-top: 32px;
+}
+.bp-chain-node {
+  font-family: 'Geist Mono', 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  padding: 7px 11px;
+}
+.bp-chain-end { background: #fff; color: #1F6F5C; border-color: #fff; }
+.bp-chain-link {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.7);
+}
+.bp-chain-light { margin-top: 28px; }
+.bp-chain-light .bp-chain-node { color: #14181C; border-color: #1F6F5C; background: #fff; }
+.bp-chain-light .bp-chain-end { background: #1F6F5C; color: #fff; }
+.bp-chain-light .bp-chain-link { border-top-color: #1F6F5C; }
+.bp-decision {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 16px;
+  padding: 24px 0 0;
+  border-top: 1px solid #E4E4DE;
+}
+.bp-next {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 56px;
+  padding: 28px 0;
+  border-top: 2px solid #14181C;
+  text-decoration: none;
+  transition: padding 0.25s ease;
+}
+.bp-next:hover { padding-left: 8px; }
+@media (max-width: 640px) {
+  .bp-cs-hero { padding: 32px 24px 36px; }
+  .bp-decision { grid-template-columns: 1fr; gap: 6px; }
+}
