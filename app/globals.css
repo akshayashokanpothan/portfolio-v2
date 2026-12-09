@@ -242,3 +242,15 @@ a.bp-row:hover { padding-left: 8px; }
   .bp-row { flex-direction: column; gap: 4px; }
   .bp-row span { text-align: left !important; }
 }
+
+/* Metrics strip under the hero, and three-up figures */
+.bp-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  padding: 28px 0 4px;
+  border-bottom: 1px solid #D3D2CA;
+}
+.bp-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1024px) { .bp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .bp-figs { grid-template-columns: 1fr; } }

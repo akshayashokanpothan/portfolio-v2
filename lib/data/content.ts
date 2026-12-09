@@ -9,7 +9,7 @@ export const PROFILE = {
 
 export const METRICS = [
   { value: "5+", label: "Years in product design", note: "B2B SaaS & AI" },
-  { value: "[10+]", label: "Enterprise platforms shipped", note: "[confirm count]" },
+  { value: "10+", label: "Enterprise platforms shipped", note: "B2B SaaS, data and AI" },
   { value: "[3]", label: "AI-powered products", note: "[confirm count]" },
   { value: "0→1", label: "End-to-end ownership", note: "Research through delivery" },
 ];
@@ -66,6 +66,13 @@ export const PRINCIPLES = [
 // Decision log on the home page. One line each; every [bracket] needs a real, defensible answer before publishing.
 export const DECISIONS = [
   {
+    project: "resigna",
+    context: "Researchers lose the link between a quote and the decision it backs",
+    decided: "[How the evidence chain is structured]",
+    rejected: "[The D14 trade-off]",
+    outcome: "Live. No usage figures yet.",
+  },
+  {
     project: "factweavers",
     context: "[The problem, in one line]",
     decided: "[The option you chose]",
@@ -73,18 +80,18 @@ export const DECISIONS = [
     outcome: "[Sourced figure, with its timeframe]",
   },
   {
+    project: "meld",
+    context: "[What each project rebuilt before Meld]",
+    decided: "[The key token or structure decision]",
+    rejected: "[The alternative you rejected]",
+    outcome: "In progress.",
+  },
+  {
     project: "asteradocs",
     context: "Role-based access to semiconductor documentation and tickets",
     decided: "[The key structural decision]",
     rejected: "[The alternative you rejected]",
     outcome: "[Ticket reduction figure, confirmed from the ticket log]",
-  },
-  {
-    project: "resigna",
-    context: "Researchers lose the link between a quote and the decision it backs",
-    decided: "[How the evidence chain is structured]",
-    rejected: "[The D14 trade-off]",
-    outcome: "Live. No usage figures yet.",
   },
 ];
 

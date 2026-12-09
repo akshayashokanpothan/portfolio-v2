@@ -51,13 +51,36 @@ export const WORK_ITEMS: WorkItem[] = [
     href: null, // case study lives on the resigna-case-study branch; set to "/work/resigna" once merged
     tag: "AI research tool",
     title: "Resigna",
-    role: "Designer · directed AI agents to build it",
+    role: "Designer · built by directing AI coding agents",
     timeline: "2026",
     summary:
       "An AI research tool for UX researchers that keeps an evidence chain from a participant quote to the decision it supports.",
     impact: "Live product. No usage figures published yet.",
     featured: true,
     status: "Live",
+  },
+  {
+    slug: "meld",
+    href: null, // no case study page yet
+    tag: "Design system",
+    title: "Meld by IDEO",
+    role: "Lead Product Designer · IDEO Graphics",
+    timeline: "Oct 2026 – Present",
+    summary:
+      "A token-based design system for a design services team: shared foundations, a Figma component library and a companion website.",
+    impact: "In progress.",
+    featured: true,
+    status: "In progress",
+  },
+  {
+    slug: "blip",
+    href: null,
+    tag: "[One-line category]",
+    title: "Blip",
+    role: "",
+    timeline: "",
+    summary: "[One line on what Blip is and what you did on it.]",
+    impact: "",
   },
   {
     slug: "universal-ai",

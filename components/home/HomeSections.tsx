@@ -7,9 +7,30 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { WorkItem } from "@/lib/data/work";
-import { DECISIONS, EXPERIENCE, PRINCIPLES, CONTACT } from "@/lib/data/content";
+import { DECISIONS, EXPERIENCE, PRINCIPLES, CONTACT, METRICS } from "@/lib/data/content";
 
 const section = { padding: "112px 0 0", scrollMarginTop: 96 } as const;
+
+/* ---------- Numbers under the hero (unconfirmed [bracket] values are hidden) ---------- */
+
+export function Metrics() {
+  const shown = METRICS.filter((m) => !m.value.includes("["));
+  return (
+    <section style={{ padding: "24px 0 0" }}>
+      <Container>
+        <div className="bp-metrics">
+          {shown.map((m) => (
+            <div key={m.label}>
+              <div style={{ fontFamily: fontDisplay, fontWeight: 700, fontSize: 40, letterSpacing: "-0.03em", color: COLORS.ink }}>{m.value}</div>
+              <div style={{ fontFamily: fontBody, fontSize: 14, color: COLORS.inkSoft, marginTop: 4 }}>{m.label}</div>
+              <div style={{ fontFamily: fontMono, fontSize: 11.5, color: COLORS.muted, marginTop: 4 }}>{m.note}</div>
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
 
 /* ---------- Selected work, drawn as numbered figures ---------- */
 
@@ -72,13 +93,13 @@ function FigureCard({ item: w, n, lead }: { item: WorkItem; n: number; lead: boo
 function FigureArt({ slug, thumbnail, alt, lead }: { slug: string; thumbnail?: string; alt?: string; lead: boolean }) {
   if (thumbnail) {
     return (
-      <Image src={thumbnail} alt={alt ?? ""} width={1200} height={750} sizes="(max-width: 900px) 100vw, 60vw" style={{ width: "100%", height: lead ? 340 : 200, objectFit: "cover", objectPosition: "top left", display: "block" }} />
+      <Image src={thumbnail} alt={alt ?? ""} width={1200} height={750} sizes="(max-width: 900px) 100vw, 60vw" style={{ width: "100%", height: lead ? 280 : 200, objectFit: "cover", objectPosition: "top left", display: "block" }} />
     );
   }
   if (slug === "asteradocs") {
     // Generic recreation of a role-based document tree. Not a real screen.
     return (
-      <svg viewBox="0 0 400 200" width="100%" height="200" role="img" aria-label="Generic recreation: a document tree filtered by role">
+      <svg viewBox="0 0 400 200" width="100%" height={lead ? 280 : 200} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Generic recreation: a document tree filtered by role">
         <rect width="400" height="200" fill={COLORS.surface} />
         <g fontFamily={fontMono} fontSize="10" fill={COLORS.muted}>
           <text x="24" y="30">ROLE: CUSTOMER</text>
@@ -109,7 +130,7 @@ function FigureArt({ slug, thumbnail, alt, lead }: { slug: string; thumbnail?: s
   if (slug === "resigna") {
     // Evidence chain: quote → insight → decision
     return (
-      <svg viewBox="0 0 400 200" width="100%" height="200" role="img" aria-label="Diagram: a participant quote linked to an insight, linked to a decision">
+      <svg viewBox="0 0 400 200" width="100%" height={lead ? 280 : 200} style={{ background: COLORS.surface }} role="img" aria-label="Diagram: a participant quote linked to an insight, linked to a decision">
         <rect width="400" height="200" fill={COLORS.surface} />
         <path d="M118 100 H158 M242 100 H282" stroke={COLORS.accent} strokeWidth="1.5" strokeDasharray="4 5" className="bp-flow" />
         {[
@@ -124,6 +145,39 @@ function FigureArt({ slug, thumbnail, alt, lead }: { slug: string; thumbnail?: s
             <rect x={b.x + 12} y="112" width={i === 0 ? 48 : 40} height="7" rx="3" fill={i === 2 ? "rgba(255,255,255,0.6)" : COLORS.borderStrong} />
           </g>
         ))}
+      </svg>
+    );
+  }
+  if (slug === "meld") {
+    // Tokens feeding components: an abstract view, not a real screen.
+    const swatches = [COLORS.accent, COLORS.ink, COLORS.accentSoft, COLORS.borderStrong, COLORS.white];
+    return (
+      <svg viewBox="0 0 400 200" width="100%" height={lead ? 280 : 200} style={{ background: COLORS.surface }} role="img" aria-label="Diagram: colour and type tokens feeding buttons and inputs">
+        <g fontFamily={fontMono} fontSize="10" fill={COLORS.muted}>
+          <text x="24" y="30">TOKENS</text>
+          <text x="228" y="30">COMPONENTS</text>
+        </g>
+        {swatches.map((c, i) => (
+          <rect key={i} x={24 + i * 34} y="44" width="26" height="26" rx="6" fill={c} stroke={COLORS.borderStrong} />
+        ))}
+        <text x="24" y="104" fontFamily={fontDisplay} fontSize="30" fontWeight="700" fill={COLORS.ink}>Aa</text>
+        <g fill={COLORS.borderStrong}>
+          <rect x="70" y="84" width="90" height="6" rx="3" />
+          <rect x="70" y="96" width="60" height="6" rx="3" />
+        </g>
+        <g stroke={COLORS.accent} strokeWidth="1.2" fill="none" strokeDasharray="3 4" className="bp-flow">
+          <path d="M190 57 C205 57 205 60 222 60" />
+          <path d="M190 95 C205 95 205 110 222 110" />
+        </g>
+        <rect x="228" y="44" width="70" height="30" rx="8" fill={COLORS.accent} />
+        <rect x="306" y="44" width="70" height="30" rx="8" fill="#fff" stroke={COLORS.ink} />
+        <rect x="228" y="94" width="148" height="32" rx="8" fill="#fff" stroke={COLORS.borderStrong} />
+        <rect x="240" y="106" width="70" height="8" rx="4" fill={COLORS.borderStrong} />
+        <rect x="228" y="140" width="148" height="10" rx="5" fill={COLORS.border} />
+        <rect x="228" y="140" width="90" height="10" rx="5" fill={COLORS.accent} />
+        <rect x="24" y="130" width="160" height="44" rx="8" fill="#fff" stroke={COLORS.borderStrong} />
+        <rect x="36" y="142" width="80" height="8" rx="4" fill={COLORS.ink} />
+        <rect x="36" y="156" width="120" height="6" rx="3" fill={COLORS.borderStrong} />
       </svg>
     );
   }
