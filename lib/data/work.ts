@@ -42,6 +42,20 @@ export const WORK_ITEMS: WorkItem[] = [
     featured: true,
   },
   {
+    slug: "resigna",
+    href: "/work/resigna",
+    tag: "AI research tool",
+    title: "Resigna",
+    role: "Product designer and director of AI build agents · Independent product",
+    timeline: "Nov – Dec 2026",
+    summary:
+      "An AI research tool for UX researchers where every insight can be walked back to the exact quote it came from. Designed end to end and built by directing AI agents.",
+    impact: "Live with Free, Pro and Atlas plans; billing verified with a real payment on 8 Dec 2026.",
+    thumbnail: "/projects/resigna/resigna-source-evidence.png",
+    thumbnailAlt: "Resigna source page with an interview transcript beside the evidence cards extracted from it.",
+    featured: true,
+  },
+  {
     slug: "universal-ai",
     href: null,
     tag: "AI · Business intelligence",
