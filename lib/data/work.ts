@@ -12,6 +12,8 @@ export interface WorkItem {
   featured?: boolean; // true = shown in "Selected work"
   external?: boolean; // true = external link, opens in a new tab
   ctaLabel?: string;
+  status?: string; // short label shown on the home figure, e.g. "Live"
+  note?: string; // visual caveat shown on the home figure, e.g. NDA
 }
 
 export const WORK_ITEMS: WorkItem[] = [
@@ -26,6 +28,8 @@ export const WORK_ITEMS: WorkItem[] = [
       "A role-based platform that organises semiconductor product documentation and support tickets, so customers and internal teams find the right document for the right product.",
     impact: "[Ticket reduction figure, confirmed from the ticket log]",
     featured: true,
+    status: "Shipped",
+    note: "NDA-safe: structure and decisions only, visuals are generic recreations",
   },
   {
     slug: "factweavers",
@@ -40,6 +44,20 @@ export const WORK_ITEMS: WorkItem[] = [
     thumbnail: "/projects/factweavers/factweavers-thumbnail.png",
     thumbnailAlt: "FactWeavers Discover / Insights Hub showing metric cards with AI summaries and trend charts.",
     featured: true,
+    status: "Flagship",
+  },
+  {
+    slug: "resigna",
+    href: null, // case study lives on the resigna-case-study branch; set to "/work/resigna" once merged
+    tag: "AI research tool",
+    title: "Resigna",
+    role: "Designer · directed AI agents to build it",
+    timeline: "2026",
+    summary:
+      "An AI research tool for UX researchers that keeps an evidence chain from a participant quote to the decision it supports.",
+    impact: "Live product. No usage figures published yet.",
+    featured: true,
+    status: "Live",
   },
   {
     slug: "universal-ai",

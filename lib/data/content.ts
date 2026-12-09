@@ -62,3 +62,35 @@ export const PRINCIPLES = [
   { title: "Design for clarity", detail: "If it needs a tooltip to explain itself, it needs a redesign." },
   { title: "Fast, honest iteration", detail: "Show rough work early. Precision comes after direction is right." },
 ];
+
+// Decision log on the home page. One line each; every [bracket] needs a real, defensible answer before publishing.
+export const DECISIONS = [
+  {
+    project: "factweavers",
+    context: "[The problem, in one line]",
+    decided: "[The option you chose]",
+    rejected: "[The option you dropped, and why]",
+    outcome: "[Sourced figure, with its timeframe]",
+  },
+  {
+    project: "asteradocs",
+    context: "Role-based access to semiconductor documentation and tickets",
+    decided: "[The key structural decision]",
+    rejected: "[The alternative you rejected]",
+    outcome: "[Ticket reduction figure, confirmed from the ticket log]",
+  },
+  {
+    project: "resigna",
+    context: "Researchers lose the link between a quote and the decision it backs",
+    decided: "[How the evidence chain is structured]",
+    rejected: "[The D14 trade-off]",
+    outcome: "Live. No usage figures yet.",
+  },
+];
+
+// Leave email empty to hide the email button.
+export const CONTACT = {
+  email: "",
+  linkedin: "",
+  behance: "https://www.behance.net/akshayashokan1",
+};
