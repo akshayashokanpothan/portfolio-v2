@@ -2,6 +2,20 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+
+// The 3D stack is loaded only in the browser, and only when it can run (see `canUse3D`).
+const Stack3D = dynamic(() => import("./Stack3D"), { ssr: false });
+
+function canUse3D() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { COLORS, fontBody, fontDisplay, fontMono } from "@/lib/tokens";
 import { PROFILE } from "@/lib/data/content";
@@ -20,10 +34,12 @@ export function BlueprintHero() {
   const [scrollExtra, setScrollExtra] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [reduced, setReduced] = useState(false);
+  const [use3D, setUse3D] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(mq.matches);
+    setUse3D(canUse3D());
     const t = window.setTimeout(() => setSpread(1), mq.matches ? 0 : 250);
 
     let frame = 0;
@@ -74,6 +90,11 @@ export function BlueprintHero() {
             </div>
           </div>
 
+          {use3D ? (
+            <div className="bp-hero-art">
+              <Stack3D spread={Math.min(1, spread) + scrollExtra * 0.6} />
+            </div>
+          ) : (
           <div className="bp-hero-art" aria-hidden="true">
             <svg viewBox="0 0 760 760" width="100%" style={{ display: "block", overflow: "visible", transform: `translate(${pointer.x * -14}px, ${pointer.y * -10}px)`, transition: "transform 0.4s cubic-bezier(0.16,1,0.3,1)" }}>
               {/* data line running through the stack */}
@@ -94,6 +115,7 @@ export function BlueprintHero() {
               })}
             </svg>
           </div>
+          )}
         </div>
       </div>
     </section>
