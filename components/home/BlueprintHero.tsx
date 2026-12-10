@@ -9,9 +9,11 @@ const Stack3D = dynamic(() => import("./Stack3D"), { ssr: false });
 const AssembleHero = dynamic(() => import("./HeroVariants").then((m) => m.AssembleHero), { ssr: false });
 const XrayHero = dynamic(() => import("./HeroVariants").then((m) => m.XrayHero), { ssr: false });
 const TunerHero = dynamic(() => import("./HeroVariants").then((m) => m.TunerHero), { ssr: false });
+const BlueprintCity = dynamic(() => import("./hero/BlueprintCity"), { ssr: false });
 
 // Hero illustrations under review. The switcher shows on previews only, never in production.
 const VARIANTS = [
+  { key: "city", label: "Blueprint city" },
   { key: "stack", label: "3D stack" },
   { key: "assemble", label: "Assemble" },
   { key: "xray", label: "X-ray" },
@@ -48,7 +50,7 @@ export function BlueprintHero() {
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [reduced, setReduced] = useState(false);
   const [use3D, setUse3D] = useState(false);
-  const [variant, setVariant] = useState<Variant>("stack");
+  const [variant, setVariant] = useState<Variant>("city");
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -124,7 +126,9 @@ export function BlueprintHero() {
               ))}
             </div>
           )}
-          {variant === "assemble" && !reduced ? (
+          {variant === "city" ? (
+            <div className="bp-hero-art"><BlueprintCity reducedMotion={reduced} /></div>
+          ) : variant === "assemble" && !reduced ? (
             <div className="bp-hero-art"><AssembleHero /></div>
           ) : variant === "xray" && !reduced ? (
             <div className="bp-hero-art"><XrayHero /></div>
