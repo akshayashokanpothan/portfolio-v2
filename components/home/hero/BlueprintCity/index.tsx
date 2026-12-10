@@ -98,7 +98,7 @@ export const CITY: CityEntry[] = [
   },
 
   // The tower: shipped UI, with a product screen on its roof.
-  { kind: "tower", at: [3.3, 3.3], size: [2.4, 2.4], scale: 1.65 },
+  { kind: "tower", at: [3.3, 3.3], size: [2.4, 2.4], scale: 1.9 },
 
   // Buildings: one component each. Height classes S, M, L, XL.
   { kind: "building", name: "Card", at: [0, 1], size: [2, 2], height: "S" },
@@ -163,7 +163,9 @@ export const CITY: CityEntry[] = [
 const C = { ink: "#14181C", accent: "#1F6F5C", accentSoft: "#E6EFEC", borderStrong: "#D3D2CA", white: "#FFFFFF" } as const;
 const HEIGHT: Record<Height, number> = { S: 30, M: 52, L: 76, XL: 100 };
 const INSET = 0.14; // gap between a building and its tile edges
-const VIEW = { x: -400, y: -252, w: 740, h: 434 };
+const VIEW = { x: -400, y: -270, w: 740, h: 452 };
+// On phones the layer tags are hidden (the legend names the layers), so crop to the city itself.
+const VIEW_NARROW = { x: -310, y: -262, w: 620, h: 436 };
 const TAG_H = 22;
 const TAG_FONT = 12;
 const tagWidth = (s: string) => Math.round(s.length * TAG_FONT * 0.62 + 18);
@@ -438,11 +440,20 @@ export default function BlueprintCity(props: { reducedMotion: boolean }) {
   const [hover, setHover] = useState<HitKey | null>(null); // mouse hover, or the last tapped element on touch
   const [focusLayer, setFocusLayer] = useState<LayerNo | null>(null);
   const [pinned, setPinned] = useState<LayerNo | null>(null); // touch tap, held while the tour is paused
-  const [tour, setTour] = useState<LayerNo | null>(reduced ? 4 : null);
-  const tourRef = useRef<LayerNo | null>(reduced ? 4 : null);
-  const [built, setBuilt] = useState(true);
+  const [tour, setTour] = useState<LayerNo | null>(4);
+  const tourRef = useRef<LayerNo | null>(4);
+  const built = true; // the blueprint/built toggle was removed to give the city more room
   const [phase, setPhase] = useState<"pending" | "play">(reduced ? "play" : "pending");
   const [running, setRunning] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const view = narrow ? VIEW_NARROW : VIEW;
 
   const active: LayerNo | null = layerOfKey(hover) ?? focusLayer ?? pinned ?? tour;
   const activeRef = useRef(active);
@@ -542,7 +553,7 @@ export default function BlueprintCity(props: { reducedMotion: boolean }) {
           const cur = tourRef.current;
           if (cur === null || tourClock.current >= TOUR_MS) {
             tourClock.current = 0;
-            const next = cur === null ? 1 : (((cur % 4) + 1) as LayerNo);
+            const next = cur === null ? 4 : (((cur % 4) + 1) as LayerNo); // open on the shipped tower, then 01→04
             tourRef.current = next;
             setTour(next);
           }
@@ -713,7 +724,7 @@ export default function BlueprintCity(props: { reducedMotion: boolean }) {
       <div ref={stageRef} className="bc-stage">
         <svg
           className="bc-svg"
-          viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
+          viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
           preserveAspectRatio="xMidYMid meet"
           aria-hidden="true"
           focusable="false"
@@ -808,7 +819,7 @@ export default function BlueprintCity(props: { reducedMotion: boolean }) {
             const on = active === l.layer;
             const w = tagWidth(l.tag);
             return (
-              <g key={l.layer} className="bc-tile-in" style={{ animationDelay: `${TAG_DELAY[l.layer - 1]}s` }} pointerEvents="none">
+              <g key={l.layer} className="bc-tile-in bc-ltag" style={{ animationDelay: `${TAG_DELAY[l.layer - 1]}s` }} pointerEvents="none">
                 <g className="bc-tag" opacity={active === null || on ? 1 : 0.85}>
                   <path {...A(`lead:${l.layer}`)} fill="none" stroke={C.white} strokeWidth={1} strokeOpacity={on ? 1 : 0.6} />
                   <circle {...A(`ldot:${l.layer}`)} r={2.5} fill={C.white} />
@@ -895,15 +906,6 @@ export default function BlueprintCity(props: { reducedMotion: boolean }) {
             ))}
           </ul>
         </nav>
-        <button
-          type="button"
-          className="bc-toggle"
-          aria-pressed={!built}
-          onClick={() => setBuilt((b) => !b)}
-          title="Switch between blueprint (outlines) and built (filled) views"
-        >
-          {built ? "Blueprint view" : "Built view"}
-        </button>
       </div>
     </div>
   );

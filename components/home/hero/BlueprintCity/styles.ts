@@ -4,13 +4,13 @@ export const FONT_DISPLAY = "'Geist', 'Inter', system-ui, sans-serif";
 export const FONT_MONO = "'Geist Mono', 'JetBrains Mono', monospace";
 
 export const CSS = `
-.bc-root { position: relative; width: 100%; display: flex; flex-direction: column; gap: 14px; max-height: 560px; color: #FFFFFF; font-family: ${FONT_BODY}; }
-.bc-stage { position: relative; width: 100%; aspect-ratio: 740 / 434; max-height: 350px; }
+.bc-root { position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px; max-height: 560px; color: #FFFFFF; font-family: ${FONT_BODY}; }
+.bc-stage { position: relative; width: 100%; aspect-ratio: 740 / 452; max-height: 440px; }
 .bc-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .bc-svg path, .bc-svg line, .bc-svg rect, .bc-svg circle { vector-effect: non-scaling-stroke; }
 .bc-hit { cursor: pointer; }
 .bc-layer { transition: opacity 0.35s ease; }
-.bc-dim { opacity: 0.35; }
+.bc-dim { opacity: 0.6; }
 .bc-tile { transition: fill 0.25s ease, fill-opacity 0.25s ease, stroke-opacity 0.25s ease; }
 .bc-face { transition: fill-opacity 0.4s ease; }
 .bc-edge { transition: stroke-opacity 0.2s ease; }
@@ -23,9 +23,9 @@ export const CSS = `
 @keyframes bc-cap-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .bc-cap-body { animation: bc-cap-in 0.35s ease-out both; }
 
-.bc-caption { background: rgba(20, 24, 28, 0.28); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; padding: 14px 16px; min-height: 104px; box-sizing: border-box; }
+.bc-caption { background: rgba(20, 24, 28, 0.28); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; padding: 10px 14px; min-height: 0; box-sizing: border-box; }
 .bc-eyebrow { font-family: ${FONT_MONO}; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; }
-.bc-cap-title { font-family: ${FONT_DISPLAY}; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 6px 0 2px; color: #FFFFFF; }
+.bc-cap-title { font-family: ${FONT_DISPLAY}; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; margin: 4px 0 2px; color: #FFFFFF; }
 .bc-cap-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .bc-cap-text { margin: 0; font-size: 14px; line-height: 1.5; color: #FFFFFF; max-width: 62ch; }
 .bc-cap-link { flex: none; font-size: 14px; font-weight: 500; color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; border-radius: 4px; }
@@ -46,7 +46,9 @@ export const CSS = `
 
 @media (max-width: 767px) {
   .bc-root { max-height: 440px; gap: 10px; }
-  .bc-stage { max-height: 230px; }
+  .bc-stage { max-height: 300px; aspect-ratio: 620 / 436; }
+  .bc-ltag { display: none; }
+  .bc-legend a { padding: 8px 8px; }
   .bc-caption { padding: 10px 12px; min-height: 0; }
   .bc-cap-title { font-size: 16px; margin: 4px 0 2px; }
   .bc-cap-text { font-size: 13px; }
