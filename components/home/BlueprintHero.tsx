@@ -6,6 +6,19 @@ import dynamic from "next/dynamic";
 
 // The 3D stack is loaded only in the browser, and only when it can run (see `canUse3D`).
 const Stack3D = dynamic(() => import("./Stack3D"), { ssr: false });
+const AssembleHero = dynamic(() => import("./HeroVariants").then((m) => m.AssembleHero), { ssr: false });
+const XrayHero = dynamic(() => import("./HeroVariants").then((m) => m.XrayHero), { ssr: false });
+const TunerHero = dynamic(() => import("./HeroVariants").then((m) => m.TunerHero), { ssr: false });
+
+// Hero illustrations under review. The switcher shows on previews only, never in production.
+const VARIANTS = [
+  { key: "stack", label: "3D stack" },
+  { key: "assemble", label: "Assemble" },
+  { key: "xray", label: "X-ray" },
+  { key: "tuner", label: "Token tuner" },
+] as const;
+type Variant = (typeof VARIANTS)[number]["key"];
+const SHOW_SWITCHER = process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
 
 function canUse3D() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
@@ -35,11 +48,14 @@ export function BlueprintHero() {
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [reduced, setReduced] = useState(false);
   const [use3D, setUse3D] = useState(false);
+  const [variant, setVariant] = useState<Variant>("stack");
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(mq.matches);
     setUse3D(canUse3D());
+    const q = new URLSearchParams(window.location.search).get("hero");
+    if (VARIANTS.some((v) => v.key === q)) setVariant(q as Variant);
     const t = window.setTimeout(() => setSpread(1), mq.matches ? 0 : 250);
 
     let frame = 0;
@@ -90,7 +106,31 @@ export function BlueprintHero() {
             </div>
           </div>
 
-          {use3D ? (
+          {SHOW_SWITCHER && (
+            <div className="bp-variant-switch" role="group" aria-label="Hero versions (preview only)">
+              {VARIANTS.map((v) => (
+                <button
+                  key={v.key}
+                  aria-pressed={variant === v.key}
+                  onClick={() => {
+                    setVariant(v.key);
+                    const u = new URL(window.location.href);
+                    u.searchParams.set("hero", v.key);
+                    window.history.replaceState(null, "", u);
+                  }}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {variant === "assemble" && !reduced ? (
+            <div className="bp-hero-art"><AssembleHero /></div>
+          ) : variant === "xray" && !reduced ? (
+            <div className="bp-hero-art"><XrayHero /></div>
+          ) : variant === "tuner" ? (
+            <div className="bp-hero-art"><TunerHero /></div>
+          ) : use3D ? (
             <div className="bp-hero-art">
               <Stack3D spread={Math.min(1, spread) + scrollExtra * 0.6} />
             </div>
