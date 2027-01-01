@@ -38,6 +38,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 svg text{font-family:var(--text);font-weight:500}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+section:focus{outline:none}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:9;background:var(--stone-100);color:var(--ink);padding:12px 16px}
 
 /* ---------- Bands ---------- */
@@ -633,6 +634,19 @@ const spy=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
 }),{rootMargin:'-45% 0px -50%'});
 document.querySelectorAll('section[id]').forEach(s=>spy.observe(s));
+/* Section links scroll without leaving #section in the address: a fresh visit opens on the hero, a reload stays where the reader was */
+addEventListener('click',e=>{
+  const l=e.target.closest('a[href^="#"]');
+  if(!l||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const to=document.getElementById(l.getAttribute('href').slice(1));
+  if(!to)return;
+  e.preventDefault();
+  to.scrollIntoView();
+  if(to!==document.body)to.tabIndex=-1;
+  to.focus({preventScroll:true});
+});
+const clean=()=>{if(location.hash)try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}};
+addEventListener('load',()=>setTimeout(clean,300));
 }
 </script>
 </body>
