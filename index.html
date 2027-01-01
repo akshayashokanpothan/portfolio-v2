@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Architecture of Progress</title>
+<meta name="description" content="A visual deep dive into the 2024 financial sector analysis. Design concept, not an official publication.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232B170E' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23E9B95A' d='M8 6h16v4H8z'/%3E%3Cpath fill='%23CFAE84' d='M8 11h16v8H8z'/%3E%3Cpath fill='%231F6F6B' d='M0 19h32v4H0z'/%3E%3Cpath fill='%23DB6F58' d='M8 25h7v4H8z'/%3E%3Cpath fill='%2376ADCB' d='M15 25h5v4h-5z'/%3E%3Cpath fill='%23E9B95A' d='M20 25h4v4h-4z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens: raw values, then meaning ---------- */
+:root{
+  --brown-900:#2B170E; --brown-800:#3B2116; --brown-700:#4A2C1D; --brown-500:#7A4A2E;
+  --stone-300:#CFAE84; --stone-200:#E3CDAB; --stone-100:#F3E8D7;
+  --teal-700:#1F6F6B; --teal-400:#6FB3AA; --gold:#E9B95A; --clay:#D98F6C; --brick:#DB6F58; --sky:#76ADCB; --sky-700:#22506B;
+
+  --ink:var(--brown-800); --ink-on-dark:var(--stone-100); --ink-soft:var(--brown-500);
+  --ground:var(--stone-100); --ground-dark:var(--brown-800); --ground-deep:var(--brown-900);
+  --growth:var(--gold); --invest:var(--teal-700);
+  --trade:var(--brick); --tech:var(--sky); --finance:var(--gold);
+
+  --display:"Young Serif",Georgia,serif;
+  --text:"IBM Plex Sans",system-ui,sans-serif;
+  --gutter:max(5vw,20px);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;color-scheme:light;background:var(--ground);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip}
+h1,h2,.fig{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
+h1 br{display:none}
+h1{font-size:clamp(40px,5.4vw,78px);line-height:1.02;letter-spacing:-.01em}
+h2{font-size:clamp(24px,2.5vw,34px);line-height:1.15}
+p{margin:0;max-width:60ch}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--text);font-weight:500}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:9;background:var(--stone-100);color:var(--ink);padding:12px 16px}
+
+/* ---------- Bands ---------- */
+.band{padding:clamp(56px,8vw,120px) var(--gutter)}
+.in{max-width:1240px;margin:auto}
+.dark{background:var(--ground-dark);color:var(--ink-on-dark)}
+.deep{background:var(--ground-deep);color:var(--ink-on-dark)}
+.fig{font-size:clamp(76px,11vw,164px);line-height:.95;letter-spacing:-.02em;font-variant-numeric:lining-nums;white-space:nowrap}
+.unit{font-size:clamp(18px,1.6vw,22px);line-height:1.4;font-weight:500}
+.copy{display:grid;gap:22px;align-content:center}
+.note{font-size:14px;line-height:1.5;opacity:.85}
+
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:5;background:var(--brown-900);color:var(--ink-on-dark)}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 var(--gutter);max-width:none;min-height:60px}
+header b{font-weight:500;font-size:15px;line-height:1.2}
+nav{display:flex;gap:4px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;text-decoration:none;border-bottom:3px solid transparent}
+nav a:hover,nav a[aria-current]{border-color:var(--gold)}
+
+header small{display:none;font-size:13px;font-weight:400;color:var(--stone-200);margin-top:3px}
+.pdf{display:inline-flex;align-items:center;justify-self:start;min-height:44px;padding:0 18px;border:2px solid currentColor;font-size:15px;font-weight:600;text-decoration:none}
+.pdf:hover{background:var(--gold);border-color:var(--gold);color:var(--brown-900)}
+nav .pdf{display:none}
+
+/* ---------- Hero ---------- */
+.hero{padding-bottom:0;padding-top:clamp(40px,5vw,72px)}
+.hero .in{display:grid;gap:40px;position:relative}
+.hero .copy>*{position:relative;z-index:1}
+.hero .copy{gap:24px;align-content:start}
+.hero .sub{font-size:clamp(21px,2.1vw,29px);line-height:1.3;color:var(--stone-200)}
+.year{display:flex;align-items:center;gap:14px;line-height:1.25;color:var(--stone-200);font-weight:500}
+.year b{font:400 52px/1 var(--display);font-variant-numeric:lining-nums;color:var(--stone-100)}
+.intro{position:relative;margin-inline:calc(-1*var(--gutter));padding:clamp(28px,3vw,44px) var(--gutter) clamp(48px,6vw,88px);background:var(--brown-900)}
+.intro>div{display:grid;gap:20px;max-width:1240px;margin:auto}
+.lede{font:400 clamp(24px,2.5vw,34px)/1.2 var(--display);font-variant-numeric:lining-nums;text-wrap:balance;max-width:24em}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--gold);color:var(--brown-900);font-weight:600;text-decoration:none;justify-self:start}
+.go:hover{background:var(--stone-100)}
+.pic text{fill:var(--stone-100);font-size:30px}
+.pic a{text-decoration:none}
+
+/* Hero spots */
+.pic .val{font-family:var(--display);font-weight:400;font-variant-numeric:lining-nums;opacity:0;transition:opacity .25s;pointer-events:none}
+.pic .num{font:400 24px var(--display);font-variant-numeric:lining-nums;fill:#fff}
+.pic .pc{font-size:27px}.pic .nm{font:500 15px var(--text)}
+.plan{pointer-events:none;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;opacity:0}
+.sec.on .plan{opacity:1}
+.sto rect{transition:fill-opacity .3s calc(var(--d) + var(--n,0)*.25s)}
+.sto [data-k=trade]{stroke:var(--trade)}.sto [data-k=tech]{stroke:var(--tech)}.sto [data-k=finance]{stroke:var(--finance)}
+.sto g{stroke-width:0;stroke-opacity:.45}.sto g.on{stroke-width:.5}
+.sto g,.sec{transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .3s}
+[data-on=employment] [data-k=trade]{transform:translateX(-10px)}[data-on=employment] [data-k=finance]{transform:translateX(10px)}
+[data-on=employment] .sto g:not(.on){opacity:.45}
+.sto g.on rect{fill-opacity:.1}
+.pic a:is(:hover,:focus-visible) .val:not(.on),.sec.on .val.on{opacity:1}
+.pic .ring{fill:none;stroke:var(--stone-100);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.bld,.cha,.sto,.pic a{transition:opacity .3s}
+[data-on=growth] :is(.cha,.sto),[data-on=investment] :is(.bld,.sto),[data-on=employment] :is(.bld,.cha),[data-on] a:not(:hover,:focus-visible){opacity:.3}
+.pic a:focus-visible{outline-offset:0}
+
+/* ---------- Growth ---------- */
+.growth{padding-bottom:0}
+.growth .in{display:grid;gap:48px}
+.growth .fig{color:var(--gold)}
+
+.key{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-weight:500}
+.key li{display:flex;gap:14px;align-items:center}
+.key i{flex:none;width:32px;height:20px}
+
+/* ---------- Investment ---------- */
+.pair{display:grid;grid-template-columns:auto minmax(28px,1fr) auto;max-width:520px;align-items:center;column-gap:18px;margin:0;color:var(--invest)}
+.pair b{font:400 clamp(34px,3.7vw,54px)/1 var(--display);font-variant-numeric:lining-nums}
+.pair b+svg+b{font-size:clamp(48px,5.25vw,76px)}
+.pair span{grid-row:2;margin-top:8px;color:var(--ink);font-weight:500}.pair span:last-child{grid-column:3}
+.invest{padding-inline:0;padding-bottom:0}
+.invest .in{width:calc(100% - 2*var(--gutter));display:grid;gap:28px}
+.invest .fig{color:var(--invest)}
+.river{margin-top:clamp(28px,4vw,56px)}
+
+/* ---------- Employment ---------- */
+.jobs{padding-top:0}
+#plinth{margin-inline:calc(-1*var(--gutter))}
+.jobs .head{display:grid;gap:24px;padding-block:clamp(40px,5vw,72px) 40px}
+.keys{display:grid;gap:8px;margin-bottom:16px}
+.keys button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;min-height:64px;padding:8px 0;border-bottom:4px solid var(--c)}
+.keys button:focus-visible{outline:3px solid var(--stone-100);outline-offset:4px}
+.keys .fig{font-size:clamp(48px,5.4vw,80px);line-height:1;color:var(--c)}
+.keys span+span{font-weight:600;line-height:1.3}
+.keys small{display:block;font-size:14px;font-weight:400;opacity:.85}
+.stones g{transition:opacity .25s}
+.stones[data-on] g[data-k]{opacity:.28}
+.stones g[data-k]{cursor:pointer}
+.stones g[data-k]>rect{transition:fill-opacity .3s}
+.stones[data-on=trade] [data-k=trade]>rect,.stones[data-on=tech] [data-k=tech]>rect,.stones[data-on=finance] [data-k=finance]>rect{fill-opacity:.12}
+.stones[data-on=trade] [data-k=trade] .w,.stones[data-on=tech] [data-k=tech] .w,.stones[data-on=finance] [data-k=finance] .w{opacity:0}
+.stones[data-on=trade] [data-p=trade],.stones[data-on=tech] [data-p=tech],.stones[data-on=finance] [data-p=finance]{opacity:1}
+.stones[data-on=trade] g[data-k=trade],.stones[data-on=tech] g[data-k=tech],.stones[data-on=finance] g[data-k=finance]{opacity:1}
+
+/* ---------- Data ---------- */
+.data{background:var(--stone-200)}
+.data .in{display:grid;gap:36px;align-items:start}
+.data .lead{align-content:start}
+h3{margin:44px 0 14px;font-size:17px;line-height:1.3}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:16px 20px 16px 0;border-bottom:1px solid #B8946A;vertical-align:top}
+thead th{font-size:15px;font-weight:600;color:var(--ink-soft)}
+tbody th{font-weight:600}
+tbody th[data-g]{position:relative;padding-left:52px}
+tbody th svg{position:absolute;left:0;top:11px;width:36px;height:36px}
+td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;line-height:1.2;white-space:nowrap}
+.notes{display:grid;gap:10px;padding:0;margin:0;list-style:none;font-size:15px;color:var(--ink-soft)}
+.close{padding-bottom:0;overflow:clip}
+.close .in{display:grid;gap:40px}
+.say{font:400 clamp(34px,4.4vw,62px)/1.08 var(--display);text-wrap:balance}
+.acts{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.top{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
+.top i{display:grid;place-items:center;width:44px;height:44px;overflow:hidden;background:var(--gold);color:var(--brown-900)}
+.top svg{width:22px;height:22px;overflow:visible}
+.top:hover i{background:var(--stone-100)}
+.fine{max-width:none;background:var(--brown-900);color:var(--stone-200);padding:28px max(var(--gutter),calc(50% - 620px));font-size:15px;border-top:7px solid var(--brown-500)}
+
+.m{display:block}.d{display:none}
+@media(max-width:700px){
+  header b span{display:none}
+  nav a{padding:0 8px;font-size:14px}
+  thead{display:none}tbody tr{display:grid;padding:14px 0;border-bottom:1px solid #B8946A}
+  tbody tr{position:relative;padding-left:52px}
+  tbody th[data-g],tbody td{border:0;padding:3px 0;position:static}
+  tbody th svg{top:18px}
+}
+@media(min-width:701px){
+  .m{display:none}.d{display:block}
+  .pic text{font-size:21px}
+  .keys{grid-template-columns:43fr 35fr 22fr;gap:12px}
+  .keys button{grid-template-columns:1fr;align-content:end}
+  .jobs .head{grid-template-columns:1fr 1fr;align-items:end;gap:48px}
+  .invest .in{grid-template-columns:1.1fr 1fr;align-items:end;gap:48px}
+}
+@media(min-width:900px){
+  .hero .in{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:end}
+  .hero .copy{padding-bottom:calc(31% + 68px)} /* keeps the text above ground level */
+  .pic text{font-size:17px}
+  .hero h1{width:max-content}.hero h1 br{display:inline}
+  .hero .copy{grid-template-columns:100%}
+  .intro>div{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px}
+  .lede+p{padding-left:8.2%;font-size:19px} /* lines up with the foundation above */
+  .hero .year{position:absolute;left:0;bottom:clamp(14px,2vw,30px);gap:22px;font-size:clamp(17px,1.5vw,21px)}
+  .year b{font-size:clamp(84px,9vw,132px)}
+  header small{display:block}
+  nav .pdf{display:inline-flex;margin-left:12px;align-self:center;border:2px solid var(--stone-200)}
+  .data .in{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:64px}
+  .data .lead{position:sticky;top:96px}
+  .close .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+  .close .copy{padding-bottom:clamp(40px,5vw,72px)}
+  .growth .in{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+}
+
+/* ---------- Motion: everything is readable before it moves ---------- */
+@media(prefers-reduced-motion:no-preference){
+  .slab{transition:transform 1.8s cubic-bezier(.3,0,.2,1) var(--wait)}
+  .wait .slab{transition:none;transform:translateY(var(--lift))}
+  .cable{transition:transform 1.8s cubic-bezier(.3,0,.2,1) var(--wait);transform-box:fill-box;transform-origin:top}
+  .wait .cable{transition:none;transform:scaleY(var(--short))}
+  /* arrow leaves through the roof and returns from below: twice on arrival, again on hover */
+  .top.seen svg{animation:rise .7s ease-in-out .3s 2}
+  .top:is(:hover,:focus-visible) svg{animation:lift .7s ease-in-out infinite}
+  @keyframes rise{45%{transform:translateY(-36px)}46%{transform:translateY(36px)}}
+  @keyframes lift{45%{transform:translateY(-36px)}46%{transform:translateY(36px)}}
+  .ring{animation:ping 2.6s ease-out infinite}
+  [data-on] .ring{animation:none}
+  [data-on=growth] .lv{animation:stack 1.9s cubic-bezier(.3,0,.2,1) calc(var(--i)*.09s) backwards}
+  .stones[data-on=trade] [data-p=trade] path,.stones[data-on=tech] [data-p=tech] path,.stones[data-on=finance] [data-p=finance] path,.sec.on .plan path{animation:trace .9s ease-in-out calc(.15s + var(--n)*.25s + var(--p)*.22s) backwards}
+  .sec.on .val.on{transition-delay:calc(.15s + var(--n)*.25s)}
+  @keyframes ping{0%{opacity:.9;transform:none}70%,100%{opacity:0;transform:scale(3.4)}}
+  @keyframes stack{0%{opacity:0;transform:translateY(-64px)}35%,60%{opacity:1;transform:translateY(calc(-8px - var(--i)*8px))}100%{transform:none}}
+  @keyframes trace{from{stroke-dasharray:1 1.1;stroke-dashoffset:1.05}to{stroke-dasharray:1 1.1;stroke-dashoffset:0}}
+  .current{animation:run 5s linear infinite}
+  .paused .current{animation-play-state:paused}
+  @keyframes run{to{stroke-dashoffset:-240}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---------- Print: one section a page, used to make the PDF ---------- */
+@media print{
+  @page{size:1400px 1000px;margin:0}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  html,body{background:none}
+  header,.pdf,.go,.acts,.skip,.screen{display:none!important}
+  section,footer{height:999px;min-height:0;overflow:hidden;break-after:page;break-inside:avoid;padding-top:56px!important}
+  section:last-of-type{break-after:auto}
+  footer{padding:0!important;break-before:page;break-after:auto;background:var(--brown-900)}
+  .close{height:900px;display:grid;align-items:end}
+  .growth,.data{display:grid}.growth{align-items:end}.hero{display:flex;flex-direction:column;justify-content:flex-end}.hero .in{width:100%}.invest{background:var(--stone-100)}
+  .data{align-items:center}
+  .hero .in,.growth .in,.close .in{margin-bottom:0}.hero .in{margin-top:0;flex:none}
+  .invest{padding-top:36px!important;display:flex;flex-direction:column}.invest .in{margin-block:0;gap:12px 48px}.invest .copy{gap:12px}.invest .fig{font-size:112px}
+  .river{width:100%;margin:auto 0 0}
+  .data .lead{position:static}.hero .copy{padding-bottom:calc(31% + 130px)}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#growth">Skip to the report</a>
+
+<header>
+  <div class="in">
+    <b>National Statistics<span> Department</span><small>Financial Sector Analysis 2024</small></b>
+    <nav aria-label="Report sections">
+      <a href="#growth">Growth</a><a href="#investment">Investment</a><a href="#employment">Jobs</a><a href="#data">Data</a>
+      <a class="pdf" href="financial-sector-analysis-2024.pdf" download>Download PDF</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band dark hero">
+  <div class="in">
+    <div class="copy">
+      <p class="year"><b>2024</b></p>
+      <h1>The Architecture <br>of Progress</h1>
+      <p class="sub">A visual deep dive into the 2024 financial sector analysis.</p>
+      <a class="go" href="#growth">Start at the roof</a>
+    </div>
+    <div class="pic" id="pic"></div>
+  </div>
+  <div class="intro">
+    <div>
+      <p class="lede">In 2024, our economic landscape underwent a period of structural reinforcement.</p>
+      <p>Beyond the numbers, we see a story of resilience, fluid capital, and a diversifying workforce. This report transforms raw data into a narrative of growth.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band dark growth" id="growth">
+  <div class="in">
+    <div class="copy">
+      <h2>Structural stability: annual GDP growth</h2>
+      <p class="fig">+3.2%</p>
+      <p class="unit">Real year-over-year growth, 2024</p>
+      <p>Our economy is not just growing; it is building. We’ve visualized this expansion through rising architectural layers. Each level represents a quarter of sustained effort, showing a total cumulative rise of 3.2% despite global headwinds.</p>
+      <ul class="key">
+        <li><i style="background:var(--stone-300)"></i>The tower is the economy in 2023.</li>
+        <li><i style="background:repeating-linear-gradient(var(--gold) 0 4px,var(--brown-500) 4px 5px)"></i>The four gold levels are what 2024 added: +3.2%.</li>
+      </ul>
+      <p class="note">Tower and levels share one scale. The levels are equal because quarterly figures are not available.</p>
+    </div>
+    <div id="tower"></div>
+  </div>
+</section>
+
+<section class="band invest" id="investment">
+  <div class="in">
+    <div class="copy">
+      <h2>The fluidity of capital: infrastructure investment</h2>
+      <p class="fig">$4.2B</p>
+      <p class="unit">invested in 2024</p>
+    </div>
+    <div class="copy">
+      <div class="pair" role="img" aria-label="Every $1.00 spent returned $1.42 to the economy">
+        <b>$1.00</b><svg viewBox="0 0 120 71" aria-hidden="true"><path d="M0,10.5C60,10.5 60,0 120,0V71C60,71 60,60.5 0,60.5z" fill="var(--teal-700)"/></svg><b>$1.42</b>
+        <span>spent</span><span>returned</span>
+      </div>
+      <p>Investment is the lifeblood of progress. By channeling $4.2B into physical and digital infrastructure, we have triggered a ripple effect across the economy.</p>
+      <p class="note">The channel is drawn to scale: it leaves the building 1.42 times as wide as it enters. The bridge, mast, servers, pipes and vehicles are illustrations, not a split of spending.</p>
+    </div>
+  </div>
+  <div class="river" id="river"></div>
+</section>
+
+<section class="band deep jobs" id="employment">
+  <div id="plinth"></div>
+  <div class="in">
+    <div class="head">
+      <h2>The human foundation: sector-wise employment</h2>
+      <p>The strength of our architecture lies in its diversity. While Trade remains our largest employer, the rapid expansion of the Tech sector signals a shift toward a future-ready workforce.</p>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="stones" id="stones"></div>
+    <p class="note" style="margin-top:20px">Each stone is 1% of employment across these three sectors in 2024. The shares do not show change over time. <span class="screen">Select a sector to see its blueprint.</span></p>
+  </div>
+</section>
+
+<section class="band data" id="data">
+  <div class="in">
+    <div class="lead copy">
+      <h2>Data reference</h2>
+      <p>Every figure in this report, and how it is drawn.</p>
+      <a class="pdf" href="financial-sector-analysis-2024.pdf" download>Download PDF</a>
+    </div>
+    <div>
+    <table>
+      <thead><tr><th scope="col">Measure, 2024</th><th scope="col">Value</th><th scope="col">How it is drawn</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-g="growth">Annual GDP growth</th><td class="v">+3.2%</td><td>Four gold levels, together 3.2% of the tower’s height</td></tr>
+        <tr><th scope="row" data-g="invest">Infrastructure investment</th><td class="v">$4.2 billion</td><td>The full width of the channel as it enters</td></tr>
+        <tr><th scope="row" data-g="back">Return for every $1.00 spent</th><td class="v">$1.42</td><td>A channel that widens from 1.00 to 1.42</td></tr>
+        <tr><th scope="row" data-g="trade">Employment in Trade</th><td class="v">43%</td><td>43 of 100 stones</td></tr>
+        <tr><th scope="row" data-g="tech">Employment in Technology</th><td class="v">35%</td><td>35 of 100 stones</td></tr>
+        <tr><th scope="row" data-g="finance">Employment in Finance</th><td class="v">22%</td><td>22 of 100 stones</td></tr>
+      </tbody>
+    </table>
+    <h3>Method and limits</h3>
+    <ul class="notes">
+      <li>Employment shares add up to 100% across Trade, Technology and Finance. Other sectors are not included.</li>
+      <li>Technology’s 35% is its share of employment in 2024, not a growth rate.</li>
+      <li>At $1.42 for every $1.00, an investment of $4.2 billion corresponds to about $5.96 billion. This is calculated from the two figures, not reported separately.</li>
+      <li>The period over which the $1.42 return was earned is not stated in the source figures.</li>
+      <li>Floors, windows, the crane and the objects along the channel are illustrative.</li>
+    </ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="band dark close">
+    <div class="in">
+      <div class="copy">
+        <p class="say">Our economy is not just growing; it is building.</p>
+        <p><b>National Statistics Department</b><br>Annual Financial Sector Analysis 2024</p>
+        <div class="acts"><a class="pdf" href="financial-sector-analysis-2024.pdf" download>Download PDF</a><a class="top" href="#top"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></i>Back to the top</a></div>
+      </div>
+      <div id="close" aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="fine">Design concept using the figures supplied in the brief. Not an official publication.</p>
+</footer>
+
+<script>
+{
+/* ---------- Data: change a number here and its drawing changes too ---------- */
+const DATA={
+  growth:3.2,
+  back:1.42,
+  jobs:[
+    {k:'trade',name:'Trade',share:43,line:'The bedrock of commerce'},
+    {k:'tech',name:'Technology',share:35,line:'Innovation and growth'},
+    {k:'finance',name:'Finance',share:22,line:'Stability and services'}]
+};
+const $=id=>document.getElementById(id);
+const rect=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const line=(x1,y1,x2,y2,c,w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${o}/>`;
+const text=(x,y,t,c,s=17,a='start',o='')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${s}" text-anchor="${a}" ${o}>${t}</text>`;
+const big=(x,y,t,s,a='start')=>text(x,y,t,'#fff',s,a,'style="font-family:var(--display);font-weight:400;font-variant-numeric:lining-nums"');
+const svg=(w,h,body,label,cls='')=>`<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+/* Architect's dimension line with end ticks */
+const dimV=(x,y1,y2,c)=>line(x,y1,x,y2,c)+line(x-7,y1,x+7,y1,c)+line(x-7,y2,x+7,y2,c);
+const dimH=(y,x1,x2,c)=>line(x1,y,x2,y,c)+line(x1,y-7,x1,y+7,c)+line(x2,y-7,x2,y+7,c);
+
+/* ---------- Tower: lit front with fins and sunscreens, shaded side with louvres ---------- */
+const arch=(x,y,w,h,f)=>`<path d="M${x},${y+h}V${y+w/2}a${w/2},${w/2} 0 0 1 ${w},0V${y+h}z" fill="${f}"/>`;
+function bay(x,y,w,h,screen){
+  let s=rect(x,y,w,h,'var(--brown-700)');
+  if(!screen)return s+`<path d="M${x},${y}h${w*.62}L${x},${y+h*.8}z" fill="#6B4029"/>`+rect(x,y,w,h*.12,'var(--brown-900)');
+  s=rect(x,y,w,h,'#B98E63');const n=3,a=w/n,b=h/2;
+  for(let i=0;i<n;i++)for(let j=0;j<2;j++)s+=`<path d="M${x+(i+.5)*a},${y+j*b+b*.14}l${a*.34},${b*.36}l${-a*.34},${b*.36}l${-a*.34},${-b*.36}z" fill="var(--brown-700)"/>`;
+  return s;
+}
+function tower(x,top,w,h,side,floors,cols){
+  const fh=h/floors,cw=w/cols;let s=rect(x,top,w,h,'var(--stone-300)')+rect(x+w,top,side,h,'var(--brown-500)');
+  for(let f=0;f<floors;f++){
+    const y=top+f*fh,door=f===floors-1;
+    for(let c=0;c<cols;c++)s+=bay(x+c*cw+cw*.14,y+fh*.2,cw*.72,fh*(door?.8:.68),!door&&(f*3+c*2+(f>>1))%5<2);
+    s+=rect(x,y,w,fh*.1,'var(--stone-200)')+rect(x+w,y,side,fh*.1,'#8F5B3B');
+    for(let k=0;k<4;k++)s+=rect(x+w+side*.16,y+fh*(.26+k*.17),side*.68,fh*.08,'var(--brown-700)');
+  }
+  for(let c=0;c<=cols;c++)s+=rect(x+c*cw-(c?c===cols?cw*.08:cw*.04:0),top,cw*.08,h,'var(--stone-200)');
+  return s;
+}
+
+/* ---------- Channel: sampled, so its width is exact at both ends ---------- */
+const ease=(t,a,b)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
+function channel(len,c0,c1,w0,wave,flip){
+  const w=t=>w0*(1+(DATA.back-1)*ease(t,.35,.75));
+  const mid=t=>c0+(c1-c0)*ease(t,.15,.85)+wave*Math.sin(t*Math.PI*3)*Math.sin(t*Math.PI);
+  const at=(t,k)=>{const a=+(t*len).toFixed(1),b=+(mid(t)+k*w(t)).toFixed(1);return flip?`${b},${a}`:`${a},${b}`};
+  const run=(k,back)=>Array.from({length:61},(_,i)=>at((back?60-i:i)/60,k)).join('L');
+  let s=`<path d="M${run(-.5)}L${run(.5,1)}z" fill="var(--teal-700)"/>`;
+  s+=`<path d="M${run(-.5)}L${run(-.36,1)}z" fill="#17534F"/>`;
+  [-.22,-.04,.14,.32].forEach((k,i)=>s+=`<path class="current" d="M${run(k)}" fill="none" stroke="${i%2?'#A9D6CF':'var(--teal-400)'}" stroke-width="${w0*.035}" stroke-linecap="round" stroke-dasharray="${[70,90,46,110][i]} ${[170,150,194,130][i]}"/>`);
+  return {s,mid,w};
+}
+
+/* ---------- Foundation: 100 stones, each holding one worker ---------- */
+function worker(k,x,y,s){
+  const u=s/60,i='var(--brown-900)',p=(a,b)=>`${x+a*u},${y+b*u}`;
+  let g=`<circle cx="${x+30*u}" cy="${y+17*u}" r="${7.5*u}" fill="${i}"/><path d="M${p(16,52)}V${y+38*u}a${14*u},${11*u} 0 0 1 ${28*u},0V${y+52*u}z" fill="${i}"/>`;
+  const L='var(--stone-100)';
+  if(k==='trade')g+=rect(x+21*u,y+36*u,18*u,14*u,L)+line(x+30*u,y+36*u,x+30*u,y+42*u,i,2.5*u);
+  if(k==='tech')g+=rect(x+19*u,y+36*u,22*u,13*u,L,`rx="${1.5*u}"`)+rect(x+22*u,y+39*u,16*u,7*u,'var(--sky-700)');
+  if(k==='finance')g+=`<circle cx="${x+30*u}" cy="${y+43*u}" r="${8*u}" fill="${L}"/><circle cx="${x+30*u}" cy="${y+43*u}" r="${4*u}" fill="var(--brown-500)"/>`;
+  return g;
+}
+function stones(x,y,s,across,down,byColumn,people){
+  let n=0;
+  return DATA.jobs.map(j=>{
+    let g='';
+    for(let i=0;i<j.share;i++,n++){
+      const c=byColumn?Math.floor(n/down):n%across,r=byColumn?n%down:Math.floor(n/across),a=x+c*s,b=y+r*s,q=s*.03;
+      g+=rect(a+q,b+q,s-2*q,s-2*q,`var(--${j.k})`)+rect(a+q,b+q,s-2*q,s*.06,'#fff','opacity=".35"');
+      if(people)g+=`<g class="w">${worker(j.k,a,b,s)}</g>`;
+    }
+    return `<g data-k="${j.k}">${g}</g>`;
+  }).join('');
+}
+
+/* Each sector's blocks turn into a blueprint of its trade: a port, a chip and its devices, a bank */
+const outline=(x,y,w,h)=>`M${x},${y}h${w}v${h}h${-w}z`,dot=(x,y,q)=>`M${x-q},${y}a${q},${q} 0 1 0 ${2*q},0a${q},${q} 0 1 0 ${-2*q},0`;
+const plans={
+  trade:[58,'M18,58H150L138,78H30z'+outline(24,36,18,22)+outline(29,26,8,10)+'M24,44h18',
+    [0,1,2,3].map(i=>outline(50+i*22,46,22,12)).join('')+[0,1,2].map(i=>outline(50+i*22,34,22,12)).join('')+outline(128,20,22,11)+'M139,20V8',
+    'M108,8H224M180,84V8M206,84V8M180,8L193,-2L206,8M180,46H206M180,84L206,46M166,84H228M24,84q8,-6 16,0t16,0t16,0t16,0t16,0t16,0t16,0t16,0'+outline(212,72,16,12)],
+  tech:[309,outline(62,20,60,52)+outline(76,32,32,28)+'M87,40l-6,6l6,6M97,40l6,6l-6,6',
+    'M72,20V6M84,20V6M100,20V6M112,20V6M72,72V86M84,72V86M100,72V86M112,72V86M62,30H44L34,18M62,46H24M62,62H44L34,76M122,30H142M122,46H146M122,62H142'+dot(31,15,4)+dot(31,79,4)+dot(150,46,4),
+    outline(4,30,20,32)+'M11,57h6'+outline(142,10,36,22)+'M160,32v6M151,38h18'+outline(142,56,34,28)+'M142,65h34M142,74h34M148,60.5h5M148,69.5h5M148,79h5'],
+  finance:[516,'M8,34L48,10L88,34z'+dot(48,26,5)+outline(8,34,80,7),
+    [14,34,54,74].map(x=>outline(x,41,8,32)).join('')+outline(6,73,84,6)+outline(2,79,92,6),
+    [0,1,2,3,4].map(i=>outline(98,78-i*7,15,7)).join('')]};
+const drawing=k=>plans[k].slice(1).map((d,i)=>`<path d="${d}" pathLength="1" style="--p:${i}"/>`).join('');
+
+/* ---------- Hero: the whole building, all three systems ---------- */
+{
+  const W=680,G=500,h=390,top=G-h,cut=h*DATA.growth/100,far=3000;
+  const ch=channel(W+160,418,430,34,5);
+  let s='';
+  const wing=(x,y,w,n,f,lip,dark)=>{let q=rect(x,y,w,G-y,f);for(let i=0;i<n;i++)for(let r=0;r<Math.floor((G-y-20)/58);r++)q+=bay(x+14+i*(w-20)/n,y+22+r*58,(w-20)/n-9,38,!dark&&(i+r)%3===1);return q+rect(x-8,y-9,w+16,11,lip)};
+  s+='<g class="bld">'+wing(56,G-180,154,4,'var(--stone-300)','var(--stone-200)')+wing(470,G-236,160,4,'var(--brown-500)','#8F5B3B',true);
+  s+=tower(210,top,210,h,50,9,6)+[0,1,2,3].map(i=>`<g class="lv" style="--i:${i}">${levels(210,top,210,50,cut,i)}</g>`).join('')+'</g>';
+  s+='<g class="cha">';
+  s+=`<svg x="24" y="0" width="${far}" height="900" viewBox="24 0 ${far} 900" overflow="hidden">${ch.s}${rect(W+150,ch.mid(1)-ch.w(1)/2,far,ch.w(1),'var(--teal-700)')}${rect(W+150,ch.mid(1)-ch.w(1)/2,far,ch.w(1)*.14,'#17534F')}</svg>`;
+  s+=rect(12,386,26,G-386,'var(--stone-300)')+rect(30,386,8,G-386,'var(--brown-500)')+rect(6,380,38,8,'var(--stone-200)')+'</g>';
+  $('close').innerHTML=`<svg viewBox="0 90 ${W} ${G-90}">${s}</svg>`;
+  s+=rect(-far,G,far*2,190,'var(--brown-900)')+rect(-far,G,far*2,7,'var(--brown-500)');
+  s+=`<g class="sto">${stones(56,G+40,23,25,4,true,false)}</g>`;
+  /* Each label, its node and the part of the building it names are one link. Pointing at it plays that part. */
+  const node=(x,y)=>`<circle class="ring" cx="${x}" cy="${y}" r="5"/><circle cx="${x}" cy="${y}" r="5" fill="var(--stone-100)"/>`;
+  const val=(x,y,t,c,z,a)=>`<text class="val" x="${x}" y="${y}" text-anchor="${a}" style="fill:${c};font-size:${z}px">${t}</text>`;
+  const spot=(id,label,zone,body)=>`<a href="#${id}" data-spot="${id}" aria-label="${label}">${zone.map(z=>rect(...z,'transparent')).join('')}${body}</a>`;
+  const iy=ch.mid(186/(W+160)),ry=top-cut/2;
+  s+=spot('growth',`Growth, plus ${DATA.growth} percent`,[[528,24,150,76],[206,top-34,268,110]],
+    line(528,54,446,ry,'var(--stone-100)',1.5)+node(446,ry)+text(536,60,'Growth','')+val(536,92,`+${DATA.growth}%`,'var(--gold)',32,'start'));
+  s+=spot('investment',`Investment, $${DATA.back} returned for every $1.00`,[[26,228,150,68],[24,390,W-24,64]],
+    line(176,258,186,iy,'var(--stone-100)',1.5)+node(186,iy)+text(168,264,'Investment','',17,'end')+
+    /* the channel's own width at each end, as in the investment section */
+    [[58,'$1.00',1],[650,`$${DATA.back}`,-1]].map(([x,t,d])=>{const q=x/(W+160),m=ch.mid(q),w=ch.w(q)/2;
+      return `<g class="val">${dimV(x,m-w,m+w,'var(--stone-100)')}${rect(d>0?x+8:x-82,m-13,74,27,'var(--teal-700)')}<text class="num" x="${x+d*12}" y="${m+8}" text-anchor="${d>0?'start':'end'}">${t}</text></g>`}).join(''));
+  const heads={trade:56,tech:309,finance:516};
+  s+=spot('employment','Employment, '+DATA.jobs.map(j=>`${j.name} ${j.share} percent`).join(', '),[[56,G+34,575,140]],
+    Object.entries({trade:[[56,0,230,92],[286,0,23,69]],tech:[[286,69,23,23],[309,0,184,92],[493,0,23,46]],finance:[[493,46,23,46],[516,0,115,92]]})
+      .map(([k,z])=>z.map(([x,y,w,h])=>rect(x,G+40+y,w,h,'transparent',`data-sec="${k}"`)).join('')).join('')+
+    line(67.5,G+120,67.5,G+148,'var(--stone-100)',1.5)+node(67.5,G+120)+text(56,G+168,'Employment','')+DATA.jobs.map((j,n)=>{const x=plans[j.k][0];
+      return `<g class="sec" data-k="${j.k}"><g class="plan" stroke="var(--${j.k})" transform="translate(${x} ${G+41})">${drawing(j.k)}</g><text class="val on" x="${heads[j.k]}" y="${G+32}"><tspan class="pc" style="fill:var(--${j.k})">${j.share}%</tspan><tspan class="nm" dx="6">${j.name}</tspan></text></g>`}).join(''));
+  $('pic').innerHTML=`<svg viewBox="0 24 ${W} ${G+166}" role="group" aria-label="A cutaway building: gold roof levels, water channel through the walls, and a foundation of 100 coloured stones">${s}</svg>`;
+  const art=$('pic').firstChild;
+const start={trade:0,tech:10,finance:19};
+  art.querySelectorAll('.sto rect').forEach(e=>e.style.setProperty('--d',`${(Math.round((e.getAttribute('x')-56)/23)-start[e.parentNode.dataset.k])*.03}s`));
+  /* a colour shows its own sector; the label shows all three in turn */
+  const sector=k=>{
+    if(art.dataset.sec===k)return;
+    art.dataset.sec=k;
+    art.querySelectorAll('[data-k]').forEach(g=>{
+      g.classList.toggle('on',k==='all'||g.dataset.k===k);
+      g.style.setProperty('--n',k==='all'?Object.keys(start).indexOf(g.dataset.k):0);
+    });
+  };
+  const play=id=>{
+    if(art.dataset.on===id)return;
+    if(id)art.dataset.on=id;else art.removeAttribute('data-on');
+    art.querySelectorAll('.current').forEach(c=>c.getAnimations().forEach(a=>a.updatePlaybackRate(id==='investment'?5:1)));
+  };
+  art.querySelectorAll('[data-spot]').forEach(a=>{
+    a.onpointerenter=a.onfocus=()=>play(a.dataset.spot);
+    a.onpointerleave=a.onblur=()=>{play('');sector('')};
+  });
+  const em=art.querySelector('[data-spot=employment]');
+  em.onfocus=()=>{play('employment');sector('all')};
+  em.onpointerover=e=>sector(e.target.dataset.sec||'all');
+}
+
+/* ---------- Growth: one level per quarter, together exactly the annual rise.
+   The brief gives no quarterly figures, so the four levels are drawn equal. ---------- */
+function levels(x,base,w,side,total,i){
+  const h=total/4,y=base-h*(i+1),seam=h*.14;
+  return rect(x,y,w,h,i%2?'#F2CD82':'var(--gold)')+rect(x+w,y,side,h,i%2?'#C6933B':'#B07D29')+rect(x,y+h-seam,w+side,seam,'var(--brown-500)');
+}
+function growth(o){
+  const {W,H,Z,x,w,side,base,h,mast,jib,cx,cy,r,dx,fs,floors,cols}=o,top=base-h,cut=h*DATA.growth/100,lift=(top-jib)*.45;
+  const ink='var(--stone-200)',mid=x+w/2;
+  let s='';
+  /* crane */
+  s+=rect(mast-5,jib-h*.05,10,base-jib+h*.05,'var(--brown-500)')+rect(x-w*.12,jib,mast-x+w*.34,7,'var(--brown-500)')+line(mast,jib-h*.05,x,jib,'var(--brown-500)',2.5)+rect(mast+w*.1,jib+7,w*.11,h*.04,'var(--stone-300)');
+  s+=tower(x,top,w,h,side,floors,cols);
+  /* hoisted layer */
+  const hook=top-cut-h*.05;
+  s+=`<g class="cable" style="--wait:.75s;--short:${((hook-lift-jib)/(hook-jib)).toFixed(3)}">${line(mid,jib+7,mid,hook,ink,2)}</g>`;
+  s+=`<g class="slab" style="--lift:-${lift}px;--wait:.75s">${line(mid,hook,x+w*.12,top-cut,ink,1.5)}${line(mid,hook,x+w*.88,top-cut,ink,1.5)}</g>`;
+  s+=[0,1,2,3].map(i=>`<g class="slab" style="--lift:-${lift}px;--wait:${i*.25}s">${levels(x,top,w,side,cut,i)}</g>`).join('');
+  s+=dimV(dx,top,base-1.5,ink)+text(dx-12,(top+base)/2,'2023',ink,fs,'end');
+  /* same ruler, gold part: what 2024 added */
+  s+=line(dx,top-cut,dx,top-1,'var(--gold)',5)+line(dx-7,top-cut,dx+7,top-cut,'var(--gold)')+text(dx-12,top-cut/2+fs*.35,'2024','var(--gold)',fs,'end');
+  /* lens */
+  const t=cut*Z,y0=cy-t/2;
+  s+=line(x+w+side,top-cut/2,cx-r,cy,'var(--gold)',2);
+  s+=`<clipPath id="c${W}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#c${W})">${rect(cx-r,cy-r,2*r,2*r,'#5A3422')}${rect(cx-r,y0+t,r*1.5,r*2,'var(--stone-300)')}${rect(cx+r*.5,y0+t,r*.3,r*2,'var(--brown-500)')}${rect(cx-r,y0+t,r*1.5,r*.07,'var(--stone-200)')}${[0,1,2,3].map(i=>levels(cx-r,y0+t,r*1.5,r*.3,t,i)).join('')}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--stone-100)" stroke-width="5"/>`;
+  s+=[0,1,2,3].map(i=>text(cx-r*.22,y0+t*(1-(i+.57)/4)+fs*.35,'Q'+(i+1),'var(--brown-900)',fs,'middle')).join('')+text(cx,cy+r+fs*1.8,`2024: +${DATA.growth}%`,'var(--gold)',fs*1.15,'middle')+text(cx,cy+r+fs*3.3,`Magnified ${Z} times`,ink,fs*.9,'middle');
+  return s;
+}
+const gl='A tower standing for the 2023 economy. A crane sets four gold levels on top, one for each quarter of 2024 and drawn equal. Together they are 3.2% of the tower’s height. A lens shows them larger.';
+$('tower').innerHTML=
+  svg(760,760,growth({W:760,H:760,Z:8,x:110,w:260,side:60,base:760,h:600,mast:400,jib:46,cx:600,cy:310,r:146,dx:78,fs:19,floors:12,cols:6}),gl,'d')+
+  svg(360,500,growth({W:360,H:500,Z:6,x:56,w:118,side:28,base:500,h:400,mast:190,jib:28,cx:288,cy:200,r:62,dx:42,fs:15,floors:10,cols:4}),gl,'m');
+
+/* ---------- Investment ---------- */
+{
+  const il='Water enters the building in a channel one unit wide and leaves 1.42 units wide.';
+  /* wide */
+  const W=1200,H=560,c=channel(W,170,372,100,26);
+  let r='';const wall='var(--brown-500)';
+  r+=rect(150,0,900,H,'var(--stone-200)');
+  [[150,0],[450,0],[750,0],[150,290],[450,290],[750,290]].forEach(([x,y],i)=>{r+=arch(x+26,y+30,248,y?240:248,i%2?'#D9BE97':'#EAD9BD')});
+  r+=rect(150,278,900,14,wall)+rect(150,0,900,12,wall)+[150,450,750,1036].map(x=>rect(x,0,14,H,wall)).join('');
+  r+=rect(150,H-14,900,14,wall);
+  /* signal mast */
+  const mx=600;r+=`<path d="M${mx-34},278L${mx},70L${mx+34},278M${mx-26},230h52M${mx-19},186h38M${mx-12},142h24M${mx-26},230L${mx+19},186M${mx-19},186L${mx+12},142" fill="none" stroke="var(--brown-700)" stroke-width="5"/><g fill="none" stroke="var(--teal-700)" stroke-width="5" stroke-linecap="round"><path d="M${mx+20},52a26,26 0 0 1 0,38M${mx+36},38a46,46 0 0 1 0,66M${mx-20},52a26,26 0 0 0 0,38M${mx-36},38a46,46 0 0 0 0,66"/></g><circle cx="${mx}" cy="71" r="8" fill="var(--gold)"/>`;
+  /* train */
+  const tr=(x,nose)=>`<path d="M${x},${H-120}h${nose?78:112}${nose?'q40,6 46,62v20h-124z':'v82h-112z'}" fill="var(--brown-700)"/>`+rect(x,H-62,nose?122:112,8,'var(--gold)')+[0,1,2].map(i=>rect(x+10+i*(nose?26:34),H-106,nose?18:24,26,'var(--stone-100)')).join('')+[24,90].map(a=>`<circle cx="${x+a}" cy="${H-32}" r="9" fill="var(--brown-900)"/>`).join('');
+  r+=rect(164,H-24,286,6,'var(--brown-500)')+tr(178,false)+tr(296,true);
+  /* trucks */
+  const lorry=x=>rect(x,H-76,66,46,'var(--clay)')+`<path d="M${x+70},${H-62}h22l14,18v14h-36z" fill="var(--brown-700)"/>`+[16,48,90].map(a=>`<circle cx="${x+a}" cy="${H-26}" r="10" fill="var(--brown-900)"/>`).join('');
+  r+=lorry(484)+lorry(618);
+  /* pipes, stacked */
+  [[850,-38],[898,-38],[946,-38],[874,-79],[922,-79]].forEach(([x,y])=>r+=`<circle cx="${x}" cy="${H+y}" r="23" fill="var(--teal-700)"/><circle cx="${x}" cy="${H+y}" r="14" fill="var(--brown-900)"/>`);
+  /* server room, above the channel */
+  let sv='';for(let i=0;i<4;i++){const x=800+i*54;sv+=rect(x,128,44,150,'var(--brown-800)');for(let k=0;k<6;k++)sv+=rect(x+6,138+k*23,32,14,'var(--brown-500)')+rect(x+10,143+k*23,5,5,k%3?'var(--teal-400)':'var(--gold)')}
+  /* bridge over the channel */
+  const by=c.mid(.255)-66,bx=196;
+  const bridge=`<path fill-rule="evenodd" d="M${bx},${by}h236v${150}h-236zM${bx+18},${by+150}v-70a44,52 0 0 1 88,0v70zM${bx+130},${by+150}v-70a44,52 0 0 1 88,0v70z" fill="var(--stone-300)"/>`+rect(bx-10,by-10,256,14,'var(--brown-700)')+[0,1,2,3,4,5,6].map(i=>rect(bx+4+i*37,by-30,4,20,'var(--brown-700)')).join('')+rect(bx-10,by-33,256,4,'var(--brown-700)');
+  const d=svg(W,H,r+sv+c.s+bridge+
+    dimV(36,c.mid(0)-50,c.mid(0)+50,'var(--stone-100)')+rect(48,c.mid(.08)-23,128,48,'var(--teal-700)')+big(56,c.mid(.08)+15,'$1.00',42)+
+    dimV(W-36,c.mid(1)-71,c.mid(1)+71,'var(--stone-100)')+rect(W-216,c.mid(.92)-34,170,68,'var(--teal-700)')+big(W-54,c.mid(.92)+21,'$1.42',60,'end'),il,'d');
+  /* tall */
+  const w=360,h=560,v=channel(h,130,215,100,16,true);
+  let q=rect(0,66,w,h-66,'var(--stone-200)')+[[20,92,186],[190,92,186],[20,306,244],[190,306,244]].map(([x,y,t],i)=>arch(x,y,150,t,i%3?'#D9BE97':'#EAD9BD')).join('')+rect(0,278,w,12,wall)+rect(0,66,w,10,wall)+rect(0,h-10,w,10,wall);
+  q+=`<g transform="translate(42 88) scale(.68)"><path d="M-34,280L0,34L34,280M-26,222h52M-19,172h38M-12,122h24M-26,222L19,172M-19,172L12,122" fill="none" stroke="var(--brown-700)" stroke-width="6"/><path d="M18,16a26,26 0 0 1 0,38M34,2a46,46 0 0 1 0,66M-18,16a26,26 0 0 0 0,38M-34,2a46,46 0 0 0 0,66" fill="none" stroke="var(--teal-700)" stroke-width="6" stroke-linecap="round"/><circle cy="35" r="9" fill="var(--gold)"/></g>`;
+  q+=`<g transform="translate(14 ${h-H+4})">${lorry(0)}</g>`+[[302,-28],[338,-28],[320,-59]].map(([x,y])=>`<circle cx="${x}" cy="${h+y}" r="17.5" fill="var(--teal-700)"/><circle cx="${x}" cy="${h+y}" r="10.5" fill="var(--brown-900)"/>`).join('');
+  let rack='';for(let i=0;i<2;i++){const x=262+i*44;rack+=rect(x,168,36,110,'var(--brown-800)');for(let k=0;k<5;k++)rack+=rect(x+5,176+k*20,26,12,'var(--brown-500)')+rect(x+8,180+k*20,4,4,k%3?'var(--teal-400)':'var(--gold)')}
+  const m=svg(w,h,q+rack+v.s+rect(40,392,310,12,'var(--brown-700)')+[0,1,2,3,4,5,6,7].map(i=>rect(46+i*42,374,4,18,'var(--brown-700)')).join('')+rect(40,372,310,4,'var(--brown-700)')+
+    dimH(18,v.mid(0)-50,v.mid(0)+50,'var(--stone-100)')+rect(v.mid(.07)-34,26,82,36,'var(--teal-700)')+big(v.mid(.07)+7,54,'$1.00',28,'middle')+
+    dimH(h-18,v.mid(1)-71,v.mid(1)+71,'var(--stone-100)')+rect(v.mid(.93)-48,h-68,112,44,'var(--teal-700)')+big(v.mid(.93)+8,h-34,'$1.42',40,'middle'),il,'m');
+  $('river').innerHTML=d+m;
+}
+
+/* ---------- Employment ---------- */
+{
+  $('plinth').innerHTML=`<svg viewBox="0 0 1200 90" aria-hidden="true">${rect(0,0,1200,10,'var(--brown-500)')}${[157,307,457,607,757,907,1043].map(x=>rect(x-26,10,36,58,'var(--stone-300)')+rect(x+10,10,16,58,'var(--brown-500)')+rect(x-36,68,72,12,'var(--stone-200)')).join('')}</svg>`;
+  $('keys').innerHTML=DATA.jobs.map(j=>`<button type="button" aria-pressed="false" data-k="${j.k}" style="--c:var(--${j.k})"><span class="fig">${j.share}%</span><span>${j.name}<small>${j.line}</small></span></button>`).join('');
+  const jl='100 foundation stones: 43 Trade, 35 Technology, 22 Finance.';
+  /* where each blueprint sits on its own sector's stones: x, y, scale */
+  const sheet=at=>Object.entries(at).map(([k,[x,y,z]])=>`<g class="plan" data-p="${k}" transform="translate(${x} ${y}) scale(${z})" stroke="var(--${k})" style="--n:0;stroke-width:${(2.6/z).toFixed(2)}">${drawing(k)}</g>`).join('');
+  $('stones').innerHTML=
+    svg(1200,300,stones(0,0,60,20,5,true,true)+sheet({trade:[10,62,2],tech:[545,58,2],finance:[966,58,2]}),jl,'d')+
+    svg(360,360,stones(0,0,36,10,10,false,true)+sheet({trade:[20,14,1.38],tech:[108,171,.97],finance:[140,291,.74]}),jl,'m');
+  const box=$('stones'),bs=[...document.querySelectorAll('#keys button')];let on='';
+  const show=k=>k?box.dataset.on=k:delete box.dataset.on;
+  bs.forEach(b=>{
+    b.onclick=()=>{on=on===b.dataset.k?'':b.dataset.k;bs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===on));show(on)};
+    b.onmouseenter=()=>show(b.dataset.k);b.onmouseleave=()=>show(on);
+    box.querySelectorAll(`g[data-k=${b.dataset.k}]`).forEach(g=>{g.onmouseenter=b.onmouseenter;g.onmouseleave=b.onmouseleave;g.onclick=b.onclick});
+  });
+}
+
+/* ---------- Table glyphs: small versions of each drawing ---------- */
+{
+  const g={growth:rect(6,12,24,24,'var(--stone-300)')+rect(6,6,24,6,'var(--gold)'),
+    invest:rect(0,10,36,16,'var(--teal-700)'),
+    back:'<path d="M0,12C18,12 18,7 36,7V30C18,30 18,24 0,24z" fill="var(--teal-700)"/>'};
+  document.querySelectorAll('[data-g]').forEach(t=>{const k=t.dataset.g;
+    t.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 36 36" aria-hidden="true">${g[k]||rect(0,0,36,36,`var(--${k})`)+worker(k,0,0,36)}</svg>`)});
+}
+
+/* ---------- Motion and navigation ---------- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t=$('tower');
+if(!calm&&t.getBoundingClientRect().top>innerHeight*.6){
+  t.classList.add('wait');
+  const lower=new IntersectionObserver(e=>{if(e[0].isIntersecting){t.classList.remove('wait');lower.disconnect()}},{threshold:.45});
+  lower.observe(t);
+}
+const flow=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('paused',!e.isIntersecting)));
+['river','pic'].forEach(i=>flow.observe($(i)));
+const arrive=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('seen',e.isIntersecting)));
+arrive.observe(document.querySelector('.top'));
+const spy=new IntersectionObserver(es=>es.forEach(e=>{
+  const a=document.querySelector(`nav a[href="#${e.target.id}"]`);
+  if(e.isIntersecting)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+}),{rootMargin:'-45% 0px -50%'});
+document.querySelectorAll('section[id]').forEach(s=>spy.observe(s));
+}
+</script>
+</body>
+</html>
