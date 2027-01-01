@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Architecture of Progress</title>
-<meta name="description" content="A visual deep dive into the 2024 financial sector analysis. Design concept, not an official publication.">
-<meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232B170E' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23E9B95A' d='M8 6h16v4H8z'/%3E%3Cpath fill='%23CFAE84' d='M8 11h16v8H8z'/%3E%3Cpath fill='%231F6F6B' d='M0 19h32v4H0z'/%3E%3Cpath fill='%23DB6F58' d='M8 25h7v4H8z'/%3E%3Cpath fill='%2376ADCB' d='M15 25h5v4h-5z'/%3E%3Cpath fill='%23E9B95A' d='M20 25h4v4h-4z'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A scrollable infographic report on a 2024 financial sector analysis. One cutaway building carries the data: a new roof layer for GDP growth, a widening water channel for infrastructure returns and a foundation of 100 stones for employment. Deep brown, sandstone, teal and gold. Also: data story, scrollytelling report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
@@ -495,7 +493,7 @@ const drawing=k=>plans[k].slice(1).map((d,i)=>`<path d="${d}" pathLength="1" sty
   s+=rect(12,386,26,G-386,'var(--stone-300)')+rect(30,386,8,G-386,'var(--brown-500)')+rect(6,380,38,8,'var(--stone-200)')+'</g>';
   $('close').innerHTML=`<svg viewBox="0 90 ${W} ${G-90}">${s}</svg>`;
   s+=rect(-far,G,far*2,190,'var(--brown-900)')+rect(-far,G,far*2,7,'var(--brown-500)');
-  s+=`<g class="sto">${stones(56,G+40,23,25,4,true,false)}</g>`;
+  s+=`<g class="sto">${stones(56,G+7,23,25,4,true,false)}</g>`;
   /* Each label, its node and the part of the building it names are one link. Pointing at it plays that part. */
   const node=(x,y)=>`<circle class="ring" cx="${x}" cy="${y}" r="5"/><circle cx="${x}" cy="${y}" r="5" fill="var(--stone-100)"/>`;
   const val=(x,y,t,c,z,a)=>`<text class="val" x="${x}" y="${y}" text-anchor="${a}" style="fill:${c};font-size:${z}px">${t}</text>`;
@@ -508,12 +506,12 @@ const drawing=k=>plans[k].slice(1).map((d,i)=>`<path d="${d}" pathLength="1" sty
     /* the channel's own width at each end, as in the investment section */
     [[58,'$1.00',1],[650,`$${DATA.back}`,-1]].map(([x,t,d])=>{const q=x/(W+160),m=ch.mid(q),w=ch.w(q)/2;
       return `<g class="val">${dimV(x,m-w,m+w,'var(--stone-100)')}${rect(d>0?x+8:x-82,m-13,74,27,'var(--teal-700)')}<text class="num" x="${x+d*12}" y="${m+8}" text-anchor="${d>0?'start':'end'}">${t}</text></g>`}).join(''));
-  const heads={trade:56,tech:309,finance:516};
-  s+=spot('employment','Employment, '+DATA.jobs.map(j=>`${j.name} ${j.share} percent`).join(', '),[[56,G+34,575,140]],
+  const heads={trade:92,tech:309,finance:516};
+  s+=spot('employment','Employment, '+DATA.jobs.map(j=>`${j.name} ${j.share} percent`).join(', '),[[56,G+7,575,172]],
     Object.entries({trade:[[56,0,230,92],[286,0,23,69]],tech:[[286,69,23,23],[309,0,184,92],[493,0,23,46]],finance:[[493,46,23,46],[516,0,115,92]]})
-      .map(([k,z])=>z.map(([x,y,w,h])=>rect(x,G+40+y,w,h,'transparent',`data-sec="${k}"`)).join('')).join('')+
-    line(67.5,G+120,67.5,G+148,'var(--stone-100)',1.5)+node(67.5,G+120)+text(56,G+168,'Employment','')+DATA.jobs.map((j,n)=>{const x=plans[j.k][0];
-      return `<g class="sec" data-k="${j.k}"><g class="plan" stroke="var(--${j.k})" transform="translate(${x} ${G+41})">${drawing(j.k)}</g><text class="val on" x="${heads[j.k]}" y="${G+32}"><tspan class="pc" style="fill:var(--${j.k})">${j.share}%</tspan><tspan class="nm" dx="6">${j.name}</tspan></text></g>`}).join(''));
+      .map(([k,z])=>z.map(([x,y,w,h])=>rect(x,G+7+y,w,h,'transparent',`data-sec="${k}"`)).join('')).join('')+
+    line(67.5,G+87,67.5,G+146,'var(--stone-100)',1.5)+node(67.5,G+87)+text(56,G+167,'Employment','')+DATA.jobs.map((j,n)=>{const x=plans[j.k][0];
+      return `<g class="sec" data-k="${j.k}"><g class="plan" stroke="var(--${j.k})" transform="translate(${x} ${G+8})">${drawing(j.k)}</g><text class="val on" x="${heads[j.k]}" y="${G+125}"><tspan class="pc" style="fill:var(--${j.k})">${j.share}%</tspan><tspan class="nm" dx="6">${j.name}</tspan></text></g>`}).join(''));
   $('pic').innerHTML=`<svg viewBox="0 24 ${W} ${G+166}" role="group" aria-label="A cutaway building: gold roof levels, water channel through the walls, and a foundation of 100 coloured stones">${s}</svg>`;
   const art=$('pic').firstChild;
 const start={trade:0,tech:10,finance:19};
