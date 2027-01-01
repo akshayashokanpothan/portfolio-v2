@@ -83,7 +83,11 @@ nav .pdf{display:none}
 /* Hero spots */
 .pic .val{font-family:var(--display);font-weight:400;font-variant-numeric:lining-nums;opacity:0;transition:opacity .25s;pointer-events:none}
 .pic .num{font:400 24px var(--display);font-variant-numeric:lining-nums;fill:#fff}
-.pic .pc{font-size:27px}.pic .nm{font:500 15px var(--text)}
+.pic .pc{font-size:31px}.pic .nm{font:500 22px var(--text)}
+/* the results: always on show, beside the part that carries them */
+.pic .fact{opacity:1;font-size:46px;transition:opacity .25s}
+[data-on=employment] .sec:not(.on) .fact{opacity:.35}
+.pic .up{transform:translateY(-8px)}.pic .down{transform:translateY(7px)}
 .plan{pointer-events:none;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;opacity:0}
 .sec.on .plan{opacity:1}
 .sto rect{transition:fill-opacity .3s calc(var(--d) + var(--n,0)*.25s)}
@@ -93,7 +97,7 @@ nav .pdf{display:none}
 [data-on=employment] [data-k=trade]{transform:translateX(-10px)}[data-on=employment] [data-k=finance]{transform:translateX(10px)}
 [data-on=employment] .sto g:not(.on){opacity:.45}
 .sto g.on rect{fill-opacity:.1}
-.pic a:is(:hover,:focus-visible) .val:not(.on),.sec.on .val.on{opacity:1}
+.pic a:is(:hover,:focus-visible) .val:not(.fact){opacity:1}
 .pic .ring{fill:none;stroke:var(--stone-100);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
 .bld,.cha,.sto,.pic a{transition:opacity .3s}
 [data-on=growth] :is(.cha,.sto),[data-on=investment] :is(.bld,.sto),[data-on=employment] :is(.bld,.cha),[data-on] a:not(:hover,:focus-visible){opacity:.3}
@@ -183,7 +187,7 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
 }
 @media(min-width:701px){
   .m{display:none}.d{display:block}
-  .pic text{font-size:21px}
+  .pic text{font-size:21px}.pic .fact{font-size:38px}.pic .pc{font-size:27px}.pic .nm{font-size:15px}.pic :is(.up,.down){transform:none}
   .keys{grid-template-columns:43fr 35fr 22fr;gap:12px}
   .keys button{grid-template-columns:1fr;align-content:end}
   .jobs .head{grid-template-columns:1fr 1fr;align-items:end;gap:48px}
@@ -194,6 +198,7 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
   .hero .copy{padding-bottom:calc(31% + 68px + min(3.4vw,49px))} /* keeps the text above ground level */
   .pic text{font-size:17px}
   .hero h1{width:max-content}.hero h1 br{display:inline}
+  @media(max-width:1199px){.pic text{font-size:21px}.pic .nm{font-size:19px}}
   .hero .copy{grid-template-columns:100%}
   .intro>div{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px}
   .lede+p{padding-left:8.2%;font-size:19px} /* lines up with the foundation above */
@@ -223,7 +228,8 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
   [data-on] .ring{animation:none}
   [data-on=growth] .lv{animation:stack 1.9s cubic-bezier(.3,0,.2,1) calc(var(--i)*.09s) backwards}
   .stones[data-on=trade] [data-p=trade] path,.stones[data-on=tech] [data-p=tech] path,.stones[data-on=finance] [data-p=finance] path,.sec.on .plan path{animation:trace .9s ease-in-out calc(.15s + var(--n)*.25s + var(--p)*.22s) backwards}
-  .sec.on .val.on{transition-delay:calc(.15s + var(--n)*.25s)}
+  .fact{animation:arrive .7s ease-out calc(.35s + var(--o)*.3s) backwards}
+  @keyframes arrive{from{opacity:0}}
   @keyframes ping{0%{opacity:.9;transform:none}70%,100%{opacity:0;transform:scale(3.4)}}
   @keyframes stack{0%{opacity:0;transform:translateY(-64px)}35%,60%{opacity:1;transform:translateY(calc(-8px - var(--i)*8px))}100%{transform:none}}
   @keyframes trace{from{stroke-dasharray:1 1.1;stroke-dashoffset:1.05}to{stroke-dasharray:1 1.1;stroke-dashoffset:0}}
@@ -384,6 +390,7 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
 /* ---------- Data: change a number here and its drawing changes too ---------- */
 const DATA={
   growth:3.2,
+  invest:4.2,
   back:1.42,
   jobs:[
     {k:'trade',name:'Trade',share:43,line:'The bedrock of commerce'},
@@ -498,13 +505,13 @@ const drawing=k=>plans[k].slice(1).map((d,i)=>`<path d="${d}" pathLength="1" sty
   s+=`<g class="sto">${stones(56,G+40,23,25,4,true,false)}</g>`;
   /* Each label, its node and the part of the building it names are one link. Pointing at it plays that part. */
   const node=(x,y)=>`<circle class="ring" cx="${x}" cy="${y}" r="5"/><circle cx="${x}" cy="${y}" r="5" fill="var(--stone-100)"/>`;
-  const val=(x,y,t,c,z,a)=>`<text class="val" x="${x}" y="${y}" text-anchor="${a}" style="fill:${c};font-size:${z}px">${t}</text>`;
+  const fact=(x,y,t,c,o,a,k='')=>`<text class="val fact ${k}" x="${x}" y="${y}" text-anchor="${a}" style="--o:${o};fill:${c}">${t}</text>`;
   const spot=(id,label,zone,body)=>`<a href="#${id}" data-spot="${id}" aria-label="${label}">${zone.map(z=>rect(...z,'transparent')).join('')}${body}</a>`;
   const iy=ch.mid(186/(W+160)),ry=top-cut/2;
-  s+=spot('growth',`Growth, plus ${DATA.growth} percent`,[[528,24,150,76],[206,top-34,268,110]],
-    line(528,54,446,ry,'var(--stone-100)',1.5)+node(446,ry)+text(536,60,'Growth','')+val(536,92,`+${DATA.growth}%`,'var(--gold)',32,'start'));
-  s+=spot('investment',`Investment, $${DATA.back} returned for every $1.00`,[[26,228,150,68],[24,390,W-24,64]],
-    line(176,258,186,iy,'var(--stone-100)',1.5)+node(186,iy)+text(168,264,'Investment','',17,'end')+
+  s+=spot('growth',`Growth, plus ${DATA.growth} percent`,[[528,24,150,88],[206,top-34,268,110]],
+    line(528,54,446,ry,'var(--stone-100)',1.5)+node(446,ry)+text(536,60,'Growth','')+fact(536,96,`+${DATA.growth}%`,'var(--gold)',0,'start','down'));
+  s+=spot('investment',`Investment, $${DATA.invest} billion, $${DATA.back} returned for every $1.00`,[[26,228,150,68],[24,390,W-24,64]],
+    line(176,258,186,iy,'var(--stone-100)',1.5)+node(186,iy)+text(168,258,'Investment','',17,'end','class="up"')+fact(168,297,`$${DATA.invest}B`,'var(--teal-400)',1,'end')+
     /* the channel's own width at each end, as in the investment section */
     [[58,'$1.00',1],[650,`$${DATA.back}`,-1]].map(([x,t,d])=>{const q=x/(W+160),m=ch.mid(q),w=ch.w(q)/2;
       return `<g class="val">${dimV(x,m-w,m+w,'var(--stone-100)')}${rect(d>0?x+8:x-82,m-13,74,27,'var(--teal-700)')}<text class="num" x="${x+d*12}" y="${m+8}" text-anchor="${d>0?'start':'end'}">${t}</text></g>`}).join(''));
@@ -513,7 +520,7 @@ const drawing=k=>plans[k].slice(1).map((d,i)=>`<path d="${d}" pathLength="1" sty
     Object.entries({trade:[[56,0,230,92],[286,0,23,69]],tech:[[286,69,23,23],[309,0,184,92],[493,0,23,46]],finance:[[493,46,23,46],[516,0,115,92]]})
       .map(([k,z])=>z.map(([x,y,w,h])=>rect(x,G+40+y,w,h,'transparent',`data-sec="${k}"`)).join('')).join('')+
     line(67.5,G+120,67.5,G+148,'var(--stone-100)',1.5)+node(67.5,G+120)+text(56,G+168,'Employment','')+DATA.jobs.map((j,n)=>{const x=plans[j.k][0];
-      return `<g class="sec" data-k="${j.k}"><g class="plan" stroke="var(--${j.k})" transform="translate(${x} ${G+41})">${drawing(j.k)}</g><text class="val on" x="${heads[j.k]}" y="${G+32}"><tspan class="pc" style="fill:var(--${j.k})">${j.share}%</tspan><tspan class="nm" dx="6">${j.name}</tspan></text></g>`}).join(''));
+      return `<g class="sec" data-k="${j.k}"><g class="plan" stroke="var(--${j.k})" transform="translate(${x} ${G+41})">${drawing(j.k)}</g><text class="val fact" style="--o:${n+2}" x="${heads[j.k]}" y="${G+32}"><tspan class="pc" style="fill:var(--${j.k})">${j.share}%</tspan><tspan class="nm" dx="6">${j.name}</tspan></text></g>`}).join(''));
   $('pic').innerHTML=`<svg viewBox="0 24 ${W} ${G+166}" role="group" aria-label="A cutaway building: gold roof levels, water channel through the walls, and a foundation of 100 coloured stones">${s}</svg>`;
   const art=$('pic').firstChild;
 const start={trade:0,tech:10,finance:19};
