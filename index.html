@@ -154,10 +154,9 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
 .close .in{display:grid;gap:40px}
 .say{font:400 clamp(34px,4.4vw,62px)/1.08 var(--display);text-wrap:balance}
 .acts{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-.top{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
-.top i{display:grid;place-items:center;width:44px;height:44px;overflow:hidden;background:var(--gold);color:var(--brown-900)}
-.top svg{width:22px;height:22px;overflow:visible}
-.top:hover i{background:var(--stone-100)}
+.top{display:inline-flex;align-items:center;gap:14px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
+.top svg{flex:none;width:22px;height:34px;overflow:visible;fill:var(--gold)}
+.top:hover{color:var(--gold)}
 .fine{max-width:none;background:var(--brown-900);color:var(--stone-200);padding:28px max(var(--gutter),calc(50% - 620px));font-size:15px;border-top:7px solid var(--brown-500)}
 
 .m{display:block}.d{display:none}
@@ -202,11 +201,11 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
   .wait .slab{transition:none;transform:translateY(var(--lift))}
   .cable{transition:transform 1.8s cubic-bezier(.3,0,.2,1) var(--wait);transform-box:fill-box;transform-origin:top}
   .wait .cable{transition:none;transform:scaleY(var(--short))}
-  /* arrow leaves through the roof and returns from below: twice on arrival, again on hover */
-  .top.seen svg{animation:rise .7s ease-in-out .3s 2}
-  .top:is(:hover,:focus-visible) svg{animation:lift .7s ease-in-out infinite}
-  @keyframes rise{45%{transform:translateY(-36px)}46%{transform:translateY(36px)}}
-  @keyframes lift{45%{transform:translateY(-36px)}46%{transform:translateY(36px)}}
+  /* two arrows float upwards, the lower one leading; faster when pointed at */
+  .top.seen path{animation:float 1.8s ease-in-out infinite}
+  .top.seen path:first-child{animation-delay:.22s}
+  .top:is(:hover,:focus-visible) path{animation-duration:.9s}
+  @keyframes float{0%,100%{transform:translateY(8px);opacity:.55}50%{transform:translateY(-16px);opacity:1}}
   .ring{animation:ping 2.6s ease-out infinite}
   [data-on] .ring{animation:none}
   [data-on=growth] .lv{animation:stack 1.9s cubic-bezier(.3,0,.2,1) calc(var(--i)*.09s) backwards}
@@ -358,7 +357,7 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
       <div class="copy">
         <p class="say">Our economy is not just growing; it is building.</p>
         <p><b>National Statistics Department</b><br>Annual Financial Sector Analysis 2024</p>
-        <div class="acts"><a class="pdf" href="financial-sector-analysis-2024.pdf" download>Download PDF</a><a class="top" href="#top"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></i>Back to the top</a></div>
+        <div class="acts"><a class="pdf" href="financial-sector-analysis-2024.pdf" download>Download PDF</a><a class="top" href="#top"><svg viewBox="0 0 71 108" aria-hidden="true"><path d="M31 0H40L71 62H59L35.5 15L12 62H0Z"/><path d="M31 46H40L71 108H59L35.5 61L12 108H0Z"/></svg>Back to the top</a></div>
       </div>
       <div id="close" aria-hidden="true"></div>
     </div>
