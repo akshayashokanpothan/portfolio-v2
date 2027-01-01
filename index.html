@@ -102,7 +102,7 @@ nav .pdf{display:none}
 /* ---------- Growth ---------- */
 .growth{padding-bottom:0}
 .growth .in{display:grid;gap:48px}
-.growth .fig{color:var(--gold)}@media screen{.growth .fig{font-variant-numeric:lining-nums tabular-nums;transition:opacity .4s ease-out}.growth .count{opacity:.6}}
+.growth .fig{color:var(--gold)}@media screen{.growth .fig{font-variant-numeric:lining-nums tabular-nums}}
 
 .key{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-weight:500}
 .key li{display:flex;gap:14px;align-items:center}
@@ -629,8 +629,8 @@ const rise=document.querySelector('.growth .fig');
 if(!calm&&rise.getBoundingClientRect().top>innerHeight){
   const real=rise.textContent,to=parseFloat(real),put=n=>rise.textContent=`+${n.toFixed(1)}%`;
   let done=false;
-  const end=()=>{done=true;rise.textContent=real;rise.classList.remove('count');rise.removeAttribute('role');rise.removeAttribute('aria-label')};
-  rise.setAttribute('role','img');rise.setAttribute('aria-label',real);rise.classList.add('count');put(0);
+  const end=()=>{done=true;rise.textContent=real;rise.style.opacity='';rise.removeAttribute('role');rise.removeAttribute('aria-label')};
+  rise.setAttribute('role','img');rise.setAttribute('aria-label',real);rise.style.opacity=0;put(0);
   const seen=new IntersectionObserver(e=>{
     if(!e[0].isIntersecting)return;
     seen.disconnect();
@@ -641,6 +641,7 @@ if(!calm&&rise.getBoundingClientRect().top>innerHeight){
       const p=Math.min((now-from)/2550,1);
       if(p===1)return end();
       put(to*p*p*(3-2*p));
+      rise.style.opacity=1-(1-p)**2; /* one fade for the whole count, quicker at first so the early digits can be read */
       requestAnimationFrame(step);
     });
   },{threshold:.9});
