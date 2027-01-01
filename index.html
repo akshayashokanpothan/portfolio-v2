@@ -154,8 +154,8 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
 .close .in{display:grid;gap:40px}
 .say{font:400 clamp(34px,4.4vw,62px)/1.08 var(--display);text-wrap:balance}
 .acts{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-.top{display:inline-flex;align-items:center;gap:14px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
-.top svg{flex:none;width:22px;height:34px;overflow:visible;fill:var(--gold)}
+.top{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
+.top svg{flex:none;width:14px;height:15px;overflow:visible;fill:none;stroke:var(--gold);stroke-width:2}
 .top:hover{color:var(--gold)}
 .fine{max-width:none;background:var(--brown-900);color:var(--stone-200);padding:28px max(var(--gutter),calc(50% - 620px));font-size:15px;border-top:7px solid var(--brown-500)}
 
@@ -205,7 +205,7 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
   .top.seen path{animation:float 1.8s ease-in-out infinite}
   .top.seen path:first-child{animation-delay:.22s}
   .top:is(:hover,:focus-visible) path{animation-duration:.9s}
-  @keyframes float{0%,100%{transform:translateY(8px);opacity:.55}50%{transform:translateY(-16px);opacity:1}}
+  @keyframes float{0%,100%{transform:translateY(1.5px);opacity:.55}50%{transform:translateY(-3px);opacity:1}}
   .ring{animation:ping 2.6s ease-out infinite}
   [data-on] .ring{animation:none}
   [data-on=growth] .lv{animation:stack 1.9s cubic-bezier(.3,0,.2,1) calc(var(--i)*.09s) backwards}
@@ -357,7 +357,7 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
       <div class="copy">
         <p class="say">Our economy is not just growing; it is building.</p>
         <p><b>National Statistics Department</b><br>Annual Financial Sector Analysis 2024</p>
-        <div class="acts"><a class="pdf" href="financial-sector-analysis-2024.pdf" download>Download PDF</a><a class="top" href="#top"><svg viewBox="0 0 71 108" aria-hidden="true"><path d="M31 0H40L71 62H59L35.5 15L12 62H0Z"/><path d="M31 46H40L71 108H59L35.5 61L12 108H0Z"/></svg>Back to the top</a></div>
+        <div class="acts"><a class="pdf" href="financial-sector-analysis-2024.pdf" download>Download PDF</a><a class="top" href="#top"><svg viewBox="0 0 14 15" aria-hidden="true"><path d="M1 7.5L7 1.5L13 7.5"/><path d="M1 14L7 8L13 14"/></svg>Back to the top</a></div>
       </div>
       <div id="close" aria-hidden="true"></div>
     </div>
