@@ -102,7 +102,7 @@ nav .pdf{display:none}
 /* ---------- Growth ---------- */
 .growth{padding-bottom:0}
 .growth .in{display:grid;gap:48px}
-.growth .fig{color:var(--gold)}
+.growth .fig{color:var(--gold)}@media screen{.growth .fig{font-variant-numeric:lining-nums tabular-nums}}
 
 .key{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-weight:500}
 .key li{display:flex;gap:14px;align-items:center}
@@ -623,6 +623,29 @@ if(!calm&&t.getBoundingClientRect().top>innerHeight*.6){
   t.classList.add('wait');
   const lower=new IntersectionObserver(e=>{if(e[0].isIntersecting){t.classList.remove('wait');lower.disconnect()}},{threshold:.45});
   lower.observe(t);
+}
+/* Growth counts up from 0.0 once, when it scrolls into view, and lands with the last gold level. Screen readers, print and reduced motion always get the real figure */
+const rise=document.querySelector('.growth .fig');
+if(!calm&&rise.getBoundingClientRect().top>innerHeight){
+  const real=rise.textContent,to=parseFloat(real),put=n=>rise.textContent=`+${n.toFixed(1)}%`;
+  let done=false;
+  const end=()=>{done=true;rise.textContent=real;rise.removeAttribute('role');rise.removeAttribute('aria-label')};
+  rise.setAttribute('role','img');rise.setAttribute('aria-label',real);put(0);
+  const seen=new IntersectionObserver(e=>{
+    if(!e[0].isIntersecting)return;
+    seen.disconnect();
+    let from;
+    requestAnimationFrame(function step(now){
+      if(done)return;
+      from??=now;
+      const p=Math.min((now-from)/2550,1);
+      if(p===1)return end();
+      put(to*p*p*(3-2*p));
+      requestAnimationFrame(step);
+    });
+  },{threshold:.9});
+  seen.observe(rise);
+  addEventListener('beforeprint',end,{once:true});
 }
 const flow=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('paused',!e.isIntersecting)));
 ['river','pic'].forEach(i=>flow.observe($(i)));
