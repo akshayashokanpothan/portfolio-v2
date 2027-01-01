@@ -51,7 +51,7 @@ section:focus{outline:none}
 
 /* ---------- Header ---------- */
 header{position:sticky;top:0;z-index:5;background:var(--brown-900);color:var(--ink-on-dark)}
-header .in{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 var(--gutter);max-width:none;min-height:60px}
+header .in{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 max(var(--gutter),calc(50% - 620px));max-width:none;min-height:60px}
 header b{font-weight:500;font-size:15px;line-height:1.2}
 nav{display:flex;gap:4px}
 nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;text-decoration:none;border-bottom:3px solid transparent}
@@ -249,6 +249,7 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
   .key{gap:10px}.key button{min-height:0}
   .data .lead{position:static}.hero .copy{padding-bottom:calc(31% + 162px)}
 }
+@media screen and (min-width:2200px){body{zoom:1.35}html{scroll-padding-top:81px}}
 </style>
 </head>
 <body id="top">
