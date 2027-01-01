@@ -116,9 +116,11 @@ nav .pdf{display:none}
 
 /* ---------- Investment ---------- */
 .flow{cursor:pointer}
-.extra,.parts,.sum,.river .lines{transition:opacity .35s ease-out}
-.extra,.parts,.split :is(.sum,.lines){opacity:0}
-.split :is(.extra,.parts){opacity:1}
+.river,.key button,#tower,.keys button,#stones{-webkit-tap-highlight-color:transparent}
+.parts{transition:opacity .18s}.sum{transition:opacity .35s .2s}
+.parts,.split .sum{opacity:0}
+.split .parts{opacity:1}
+.split .sum{transition:opacity .18s .25s}.split .parts{transition:opacity .35s .45s}
 .river:focus-visible{outline-offset:-3px}
 .pair{display:grid;grid-template-columns:auto minmax(28px,1fr) auto;max-width:520px;align-items:center;column-gap:18px;margin:0;color:var(--invest)}
 .pair b{font:400 clamp(34px,3.7vw,54px)/1 var(--display);font-variant-numeric:lining-nums}
@@ -428,15 +430,18 @@ function channel(len,c0,c1,w0,wave,flip,fade){
   const run=(k,back)=>Array.from({length:61},(_,i)=>at((back?60-i:i)/60,k)).join('L');
   let s=`<path d="M${run(-.5)}L${run(.5,1)}z" fill="var(--teal-700)"/>`;
   s+=`<path d="M${run(-.5)}L${run(-.36,1)}z" fill="#17534F"/>`;
-  /* fade: where the surface lines appear and disappear, so they never run into the figures */
+  /* fade: where the surface lines appear and disappear, so they never run into the figures. White, part see-through, so they sit as well on gold as on teal */
   const tint=['var(--teal-400)','#A9D6CF'],id=i=>`tint${len}${i}`;
-  if(fade)s+=tint.map((c,i)=>`<linearGradient id="${id(i)}" gradientUnits="userSpaceOnUse" x1="0" y1="0" ${flip?`x2="0" y2="${len}"`:`x2="${len}" y2="0"`}>${fade.map((o,n)=>`<stop offset="${o}" style="stop-color:${c};stop-opacity:${n%3?1:0}"/>`).join('')}</linearGradient>`).join('');
+  if(fade)s+=[.42,.67].map((c,i)=>`<linearGradient id="${id(i)}" gradientUnits="userSpaceOnUse" x1="0" y1="0" ${flip?`x2="0" y2="${len}"`:`x2="${len}" y2="0"`}>${fade.map((o,n)=>`<stop offset="${o}" style="stop-color:#fff;stop-opacity:${n%3?c:0}"/>`).join('')}</linearGradient>`).join('');
+  if(fade)s+='<path class="extra" fill="var(--gold)"/>';
   s+='<g class="lines">';
   [-.22,-.04,.14,.32].forEach((k,i)=>s+=`<path class="current" d="M${run(k)}" fill="none" stroke="${fade?`url(#${id(i%2)})`:tint[i%2]}" stroke-width="${w0*.035}" stroke-linecap="round" stroke-dasharray="${[70,90,46,110][i]} ${[170,150,194,130][i]}"/>`);
   s+='</g>';
-  /* the part of the width above the first dollar */
-  const edge=(f,back)=>Array.from({length:61},(_,i)=>{const t=(back?60-i:i)/60;return at(t,f(t))}).join('L');
-  const extra=`<path class="extra" d="M${edge(t=>w0/w(t)-.5)}L${edge(()=>.5,1)}z" fill="var(--gold)"/>`;
+  /* the part of the width above the first dollar. p goes from 0, closed, to 1, open, and the opening travels downstream with the water */
+  const extra=p=>{
+    const inner=Array.from({length:61},(_,i)=>{const t=i/60,o=ease(p*1.8-Math.max(0,t-.3)*1.14,0,1);return at(t,.5-o*(1-w0/w(t)))});
+    return `M${inner.join('L')}L${run(.5,1)}z`;
+  };
   return {s,mid,w,extra};
 }
 
@@ -604,7 +609,7 @@ $('tower').innerHTML=
   /* bridge over the channel */
   const by=c.mid(.255)-66,bx=196;
   const bridge=`<path fill-rule="evenodd" d="M${bx},${by}h236v${150}h-236zM${bx+18},${by+150}v-70a44,52 0 0 1 88,0v70zM${bx+130},${by+150}v-70a44,52 0 0 1 88,0v70z" fill="var(--stone-300)"/>`+rect(bx-10,by-10,256,14,'var(--brown-700)')+[0,1,2,3,4,5,6].map(i=>rect(bx+4+i*37,by-30,4,20,'var(--brown-700)')).join('')+rect(bx-10,by-33,256,4,'var(--brown-700)');
-  const d=svg(W,H,r+sv+'<g class="flow">'+c.s+c.extra+bridge+
+  const d=svg(W,H,r+sv+'<g class="flow">'+c.s+bridge+
     dimV(36,c.mid(0)-50,c.mid(0)+50,'var(--stone-100)')+big(56,c.mid(.08)+15,'$1.00',42)+
     dimV(W-36,c.mid(1)-71,c.mid(1)+71,'var(--stone-100)')+'<g class="sum">'+big(W-54,c.mid(.92)+21,'$1.42',60,'end')+'</g><g class="parts">'+big(W-54,c.mid(.92)+1,'$1.00',42,'end')+big(W-54,c.mid(.92)+60,more,30,'end').replace('#fff','var(--brown-900)')+'</g></g>',il,'d');
   /* tall */
@@ -613,14 +618,26 @@ $('tower').innerHTML=
   q+=`<g transform="translate(42 88) scale(.68)"><path d="M-34,280L0,34L34,280M-26,222h52M-19,172h38M-12,122h24M-26,222L19,172M-19,172L12,122" fill="none" stroke="var(--brown-700)" stroke-width="6"/><path d="M18,16a26,26 0 0 1 0,38M34,2a46,46 0 0 1 0,66M-18,16a26,26 0 0 0 0,38M-34,2a46,46 0 0 0 0,66" fill="none" stroke="var(--teal-700)" stroke-width="6" stroke-linecap="round"/><circle cy="35" r="9" fill="var(--gold)"/></g>`;
   q+=`<g transform="translate(14 ${h-H+4})">${lorry(0)}</g>`+[[302,-28],[338,-28],[320,-59]].map(([x,y])=>`<circle cx="${x}" cy="${h+y}" r="17.5" fill="var(--teal-700)"/><circle cx="${x}" cy="${h+y}" r="10.5" fill="var(--brown-900)"/>`).join('');
   let rack='';for(let i=0;i<2;i++){const x=262+i*44;rack+=rect(x,168,36,110,'var(--brown-800)');for(let k=0;k<5;k++)rack+=rect(x+5,176+k*20,26,12,'var(--brown-500)')+rect(x+8,180+k*20,4,4,k%3?'var(--teal-400)':'var(--gold)')}
-  const m=svg(w,h,q+rack+'<g class="flow">'+v.s+v.extra+rect(40,392,310,12,'var(--brown-700)')+[0,1,2,3,4,5,6,7].map(i=>rect(46+i*42,374,4,18,'var(--brown-700)')).join('')+rect(40,372,310,4,'var(--brown-700)')+
+  const m=svg(w,h,q+rack+'<g class="flow">'+v.s+rect(40,392,310,12,'var(--brown-700)')+[0,1,2,3,4,5,6,7].map(i=>rect(46+i*42,374,4,18,'var(--brown-700)')).join('')+rect(40,372,310,4,'var(--brown-700)')+
     dimH(18,v.mid(0)-50,v.mid(0)+50,'var(--stone-100)')+big(v.mid(.07)+7,54,'$1.00',28,'middle')+
     dimH(h-18,v.mid(1)-71,v.mid(1)+71,'var(--stone-100)')+'<g class="sum">'+big(v.mid(.93)+8,h-34,'$1.42',40,'middle')+'</g><g class="parts">'+big(v.mid(.93)-13,h-34,'$1.00',28,'middle')+big(w-4,h-98,more,16,'end').replace('#fff','var(--brown-900)')+'</g></g>',il,'m');
   const box=$('river');let on=false;
   box.innerHTML=d+m;
   /* pointing at the water splits the return into the first dollar and what came on top */
   box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label',`${il} Show the extra ${more.slice(1)}.`);
-  const show=y=>box.classList.toggle('split',y),flip=()=>{on=!on;box.setAttribute('aria-pressed',on);show(on)};
+  const gold=[...box.querySelectorAll('.extra')],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let p=0,to=0,last=0,busy=false;
+  const draw=()=>[c,v].forEach((x,i)=>gold[i].setAttribute('d',x.extra(p)));
+  const step=now=>{
+    const d=Math.min(now-last,50)/900;last=now;
+    p=to>p?Math.min(p+d,to):Math.max(p-d,to);
+    draw();
+    if(p!==to)requestAnimationFrame(step);else busy=false;
+  };
+  const show=y=>{
+    box.classList.toggle('split',y);to=+y;
+    if(still){p=to;draw()}else if(!busy&&p!==to){busy=true;last=performance.now();requestAnimationFrame(step)}
+  },flip=()=>{on=!on;box.setAttribute('aria-pressed',on);show(on)};
   box.setAttribute('aria-pressed',false);
   box.querySelectorAll('.flow').forEach(g=>{g.onmouseenter=()=>show(true);g.onmouseleave=()=>show(on);g.onclick=flip});
   box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
