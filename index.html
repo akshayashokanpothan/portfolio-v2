@@ -115,6 +115,11 @@ nav .pdf{display:none}
 .key i{flex:none;width:32px;height:20px}
 
 /* ---------- Investment ---------- */
+.flow{cursor:pointer}
+.extra,.parts,.sum,.river .lines{transition:opacity .35s ease-out}
+.extra,.parts,.split :is(.sum,.lines){opacity:0}
+.split :is(.extra,.parts){opacity:1}
+.river:focus-visible{outline-offset:-3px}
 .pair{display:grid;grid-template-columns:auto minmax(28px,1fr) auto;max-width:520px;align-items:center;column-gap:18px;margin:0;color:var(--invest)}
 .pair b{font:400 clamp(34px,3.7vw,54px)/1 var(--display);font-variant-numeric:lining-nums}
 .pair b+svg+b{font-size:clamp(48px,5.25vw,76px)}
@@ -416,15 +421,23 @@ function tower(x,top,w,h,side,floors,cols){
 
 /* ---------- Channel: sampled, so its width is exact at both ends ---------- */
 const ease=(t,a,b)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
-function channel(len,c0,c1,w0,wave,flip){
+function channel(len,c0,c1,w0,wave,flip,fade){
   const w=t=>w0*(1+(DATA.back-1)*ease(t,.35,.75));
   const mid=t=>c0+(c1-c0)*ease(t,.15,.85)+wave*Math.sin(t*Math.PI*3)*Math.sin(t*Math.PI);
   const at=(t,k)=>{const a=+(t*len).toFixed(1),b=+(mid(t)+k*w(t)).toFixed(1);return flip?`${b},${a}`:`${a},${b}`};
   const run=(k,back)=>Array.from({length:61},(_,i)=>at((back?60-i:i)/60,k)).join('L');
   let s=`<path d="M${run(-.5)}L${run(.5,1)}z" fill="var(--teal-700)"/>`;
   s+=`<path d="M${run(-.5)}L${run(-.36,1)}z" fill="#17534F"/>`;
-  [-.22,-.04,.14,.32].forEach((k,i)=>s+=`<path class="current" d="M${run(k)}" fill="none" stroke="${i%2?'#A9D6CF':'var(--teal-400)'}" stroke-width="${w0*.035}" stroke-linecap="round" stroke-dasharray="${[70,90,46,110][i]} ${[170,150,194,130][i]}"/>`);
-  return {s,mid,w};
+  /* fade: where the surface lines appear and disappear, so they never run into the figures */
+  const tint=['var(--teal-400)','#A9D6CF'],id=i=>`tint${len}${i}`;
+  if(fade)s+=tint.map((c,i)=>`<linearGradient id="${id(i)}" gradientUnits="userSpaceOnUse" x1="0" y1="0" ${flip?`x2="0" y2="${len}"`:`x2="${len}" y2="0"`}>${fade.map((o,n)=>`<stop offset="${o}" style="stop-color:${c};stop-opacity:${n%3?1:0}"/>`).join('')}</linearGradient>`).join('');
+  s+='<g class="lines">';
+  [-.22,-.04,.14,.32].forEach((k,i)=>s+=`<path class="current" d="M${run(k)}" fill="none" stroke="${fade?`url(#${id(i%2)})`:tint[i%2]}" stroke-width="${w0*.035}" stroke-linecap="round" stroke-dasharray="${[70,90,46,110][i]} ${[170,150,194,130][i]}"/>`);
+  s+='</g>';
+  /* the part of the width above the first dollar */
+  const edge=(f,back)=>Array.from({length:61},(_,i)=>{const t=(back?60-i:i)/60;return at(t,f(t))}).join('L');
+  const extra=`<path class="extra" d="M${edge(t=>w0/w(t)-.5)}L${edge(()=>.5,1)}z" fill="var(--gold)"/>`;
+  return {s,mid,w,extra};
 }
 
 /* ---------- Foundation: 100 stones, each holding one worker ---------- */
@@ -570,7 +583,7 @@ $('tower').innerHTML=
 {
   const il='Water enters the building in a channel one unit wide and leaves 1.42 units wide.';
   /* wide */
-  const W=1200,H=560,c=channel(W,170,372,100,26);
+  const W=1200,H=560,c=channel(W,170,372,100,26,false,[.16,.25,.68,.75]),more='+$'+(DATA.back-1).toFixed(2);
   let r='';const wall='var(--brown-500)';
   r+=rect(150,0,900,H,'var(--stone-200)');
   [[150,0],[450,0],[750,0],[150,290],[450,290],[750,290]].forEach(([x,y],i)=>{r+=arch(x+26,y+30,248,y?240:248,i%2?'#D9BE97':'#EAD9BD')});
@@ -591,19 +604,26 @@ $('tower').innerHTML=
   /* bridge over the channel */
   const by=c.mid(.255)-66,bx=196;
   const bridge=`<path fill-rule="evenodd" d="M${bx},${by}h236v${150}h-236zM${bx+18},${by+150}v-70a44,52 0 0 1 88,0v70zM${bx+130},${by+150}v-70a44,52 0 0 1 88,0v70z" fill="var(--stone-300)"/>`+rect(bx-10,by-10,256,14,'var(--brown-700)')+[0,1,2,3,4,5,6].map(i=>rect(bx+4+i*37,by-30,4,20,'var(--brown-700)')).join('')+rect(bx-10,by-33,256,4,'var(--brown-700)');
-  const d=svg(W,H,r+sv+c.s+bridge+
-    dimV(36,c.mid(0)-50,c.mid(0)+50,'var(--stone-100)')+rect(48,c.mid(.08)-23,128,48,'var(--teal-700)')+big(56,c.mid(.08)+15,'$1.00',42)+
-    dimV(W-36,c.mid(1)-71,c.mid(1)+71,'var(--stone-100)')+rect(W-216,c.mid(.92)-34,170,68,'var(--teal-700)')+big(W-54,c.mid(.92)+21,'$1.42',60,'end'),il,'d');
+  const d=svg(W,H,r+sv+'<g class="flow">'+c.s+c.extra+bridge+
+    dimV(36,c.mid(0)-50,c.mid(0)+50,'var(--stone-100)')+big(56,c.mid(.08)+15,'$1.00',42)+
+    dimV(W-36,c.mid(1)-71,c.mid(1)+71,'var(--stone-100)')+'<g class="sum">'+big(W-54,c.mid(.92)+21,'$1.42',60,'end')+'</g><g class="parts">'+big(W-54,c.mid(.92)+1,'$1.00',42,'end')+big(W-54,c.mid(.92)+60,more,30,'end').replace('#fff','var(--brown-900)')+'</g></g>',il,'d');
   /* tall */
-  const w=360,h=560,v=channel(h,130,215,100,16,true);
+  const w=360,h=560,v=channel(h,130,215,100,16,true,[.12,.17,.8,.86]);
   let q=rect(0,66,w,h-66,'var(--stone-200)')+[[20,92,186],[190,92,186],[20,306,244],[190,306,244]].map(([x,y,t],i)=>arch(x,y,150,t,i%3?'#D9BE97':'#EAD9BD')).join('')+rect(0,278,w,12,wall)+rect(0,66,w,10,wall)+rect(0,h-10,w,10,wall);
   q+=`<g transform="translate(42 88) scale(.68)"><path d="M-34,280L0,34L34,280M-26,222h52M-19,172h38M-12,122h24M-26,222L19,172M-19,172L12,122" fill="none" stroke="var(--brown-700)" stroke-width="6"/><path d="M18,16a26,26 0 0 1 0,38M34,2a46,46 0 0 1 0,66M-18,16a26,26 0 0 0 0,38M-34,2a46,46 0 0 0 0,66" fill="none" stroke="var(--teal-700)" stroke-width="6" stroke-linecap="round"/><circle cy="35" r="9" fill="var(--gold)"/></g>`;
   q+=`<g transform="translate(14 ${h-H+4})">${lorry(0)}</g>`+[[302,-28],[338,-28],[320,-59]].map(([x,y])=>`<circle cx="${x}" cy="${h+y}" r="17.5" fill="var(--teal-700)"/><circle cx="${x}" cy="${h+y}" r="10.5" fill="var(--brown-900)"/>`).join('');
   let rack='';for(let i=0;i<2;i++){const x=262+i*44;rack+=rect(x,168,36,110,'var(--brown-800)');for(let k=0;k<5;k++)rack+=rect(x+5,176+k*20,26,12,'var(--brown-500)')+rect(x+8,180+k*20,4,4,k%3?'var(--teal-400)':'var(--gold)')}
-  const m=svg(w,h,q+rack+v.s+rect(40,392,310,12,'var(--brown-700)')+[0,1,2,3,4,5,6,7].map(i=>rect(46+i*42,374,4,18,'var(--brown-700)')).join('')+rect(40,372,310,4,'var(--brown-700)')+
-    dimH(18,v.mid(0)-50,v.mid(0)+50,'var(--stone-100)')+rect(v.mid(.07)-34,26,82,36,'var(--teal-700)')+big(v.mid(.07)+7,54,'$1.00',28,'middle')+
-    dimH(h-18,v.mid(1)-71,v.mid(1)+71,'var(--stone-100)')+rect(v.mid(.93)-48,h-68,112,44,'var(--teal-700)')+big(v.mid(.93)+8,h-34,'$1.42',40,'middle'),il,'m');
-  $('river').innerHTML=d+m;
+  const m=svg(w,h,q+rack+'<g class="flow">'+v.s+v.extra+rect(40,392,310,12,'var(--brown-700)')+[0,1,2,3,4,5,6,7].map(i=>rect(46+i*42,374,4,18,'var(--brown-700)')).join('')+rect(40,372,310,4,'var(--brown-700)')+
+    dimH(18,v.mid(0)-50,v.mid(0)+50,'var(--stone-100)')+big(v.mid(.07)+7,54,'$1.00',28,'middle')+
+    dimH(h-18,v.mid(1)-71,v.mid(1)+71,'var(--stone-100)')+'<g class="sum">'+big(v.mid(.93)+8,h-34,'$1.42',40,'middle')+'</g><g class="parts">'+big(v.mid(.93)-13,h-34,'$1.00',28,'middle')+big(w-4,h-98,more,16,'end').replace('#fff','var(--brown-900)')+'</g></g>',il,'m');
+  const box=$('river');let on=false;
+  box.innerHTML=d+m;
+  /* pointing at the water splits the return into the first dollar and what came on top */
+  box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label',`${il} Show the extra ${more.slice(1)}.`);
+  const show=y=>box.classList.toggle('split',y),flip=()=>{on=!on;box.setAttribute('aria-pressed',on);show(on)};
+  box.setAttribute('aria-pressed',false);
+  box.querySelectorAll('.flow').forEach(g=>{g.onmouseenter=()=>show(true);g.onmouseleave=()=>show(on);g.onclick=flip});
+  box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
 }
 
 /* ---------- Employment ---------- */
