@@ -104,8 +104,14 @@ nav .pdf{display:none}
 .growth .in{display:grid;gap:48px}
 .growth .fig{color:var(--gold)}@media screen{.growth .fig{font-variant-numeric:lining-nums tabular-nums}}
 
-.key{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-weight:500}
-.key li{display:flex;gap:14px;align-items:center}
+.key{display:grid;margin:0;padding:0;list-style:none;font-weight:500}
+.key button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:14px;align-items:center;width:100%;min-height:44px}
+.key button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* pointing at a year, in the key or on the drawing, lifts out its part */
+.key button,#tower :is(.was,.rig,.new){transition:opacity .25s}
+#tower :is(.was,.new){cursor:pointer}
+[data-year="2024"] .was,[data-year="2023"] :is(.rig,.new){opacity:.25}
+.growth:has([data-year="2024"]) [data-y="2023"],.growth:has([data-year="2023"]) [data-y="2024"]{opacity:.45}
 .key i{flex:none;width:32px;height:20px}
 
 /* ---------- Investment ---------- */
@@ -235,6 +241,7 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
   .hero .in,.growth .in,.close .in{margin-bottom:0}.hero .in{margin-top:0;flex:none}
   .invest{padding-top:36px!important;display:flex;flex-direction:column}.invest .in{margin-block:0;gap:12px 48px}.invest .copy{gap:12px}.invest .fig{font-size:112px}
   .river{width:100%;margin:auto 0 0}
+  .key{gap:10px}.key button{min-height:0}
   .data .lead{position:static}.hero .copy{padding-bottom:calc(31% + 162px)}
 }
 </style>
@@ -279,8 +286,8 @@ td.v{font-variant-numeric:lining-nums;font-family:var(--display);font-size:26px;
       <p class="unit">Real year-over-year growth, 2024</p>
       <p>Our economy is not just growing; it is building. We’ve visualized this expansion through rising architectural layers. Each level represents a quarter of sustained effort, showing a total cumulative rise of 3.2% despite global headwinds.</p>
       <ul class="key">
-        <li><i style="background:var(--stone-300)"></i>The tower is the economy in 2023.</li>
-        <li><i style="background:repeating-linear-gradient(var(--gold) 0 4px,var(--brown-500) 4px 5px)"></i>The four gold levels are what 2024 added: +3.2%.</li>
+        <li><button type="button" aria-pressed="false" data-y="2023"><i style="background:var(--stone-300)"></i>The tower is the economy in 2023.</button></li>
+        <li><button type="button" aria-pressed="false" data-y="2024"><i style="background:repeating-linear-gradient(var(--gold) 0 4px,var(--brown-500) 4px 5px)"></i>The four gold levels are what 2024 added: +3.2%.</button></li>
       </ul>
       <p class="note">Tower and levels share one scale. The levels are equal because quarterly figures are not available.</p>
     </div>
@@ -525,29 +532,39 @@ function levels(x,base,w,side,total,i){
 function growth(o){
   const {W,H,Z,x,w,side,base,h,mast,jib,cx,cy,r,dx,fs,floors,cols}=o,top=base-h,cut=h*DATA.growth/100,lift=(top-jib)*.45;
   const ink='var(--stone-200)',mid=x+w/2;
-  let s='';
+  let s='<g class="was">';
   /* crane */
-  s+=rect(mast-5,jib-h*.05,10,base-jib+h*.05,'var(--brown-500)')+rect(x-w*.12,jib,mast-x+w*.34,7,'var(--brown-500)')+line(mast,jib-h*.05,x,jib,'var(--brown-500)',2.5)+rect(mast+w*.1,jib+7,w*.11,h*.04,'var(--stone-300)');
-  s+=tower(x,top,w,h,side,floors,cols);
+  s+='<g class="rig">'+rect(mast-5,jib-h*.05,10,base-jib+h*.05,'var(--brown-500)')+rect(x-w*.12,jib,mast-x+w*.34,7,'var(--brown-500)')+line(mast,jib-h*.05,x,jib,'var(--brown-500)',2.5)+rect(mast+w*.1,jib+7,w*.11,h*.04,'var(--stone-300)')+'</g>';
+  s+=tower(x,top,w,h,side,floors,cols)+dimV(dx,top,base-1.5,ink)+text(dx-12,(top+base)/2,'2023',ink,fs,'end')+'</g>';
   /* hoisted layer */
   const hook=top-cut-h*.05;
-  s+=`<g class="cable" style="--wait:.75s;--short:${((hook-lift-jib)/(hook-jib)).toFixed(3)}">${line(mid,jib+7,mid,hook,ink,2)}</g>`;
-  s+=`<g class="slab" style="--lift:-${lift}px;--wait:.75s">${line(mid,hook,x+w*.12,top-cut,ink,1.5)}${line(mid,hook,x+w*.88,top-cut,ink,1.5)}</g>`;
+  s+=`<g class="rig"><g class="cable" style="--wait:.75s;--short:${((hook-lift-jib)/(hook-jib)).toFixed(3)}">${line(mid,jib+7,mid,hook,ink,2)}</g>`;
+  s+=`<g class="slab" style="--lift:-${lift}px;--wait:.75s">${line(mid,hook,x+w*.12,top-cut,ink,1.5)}${line(mid,hook,x+w*.88,top-cut,ink,1.5)}</g></g><g class="new">`;
   s+=[0,1,2,3].map(i=>`<g class="slab" style="--lift:-${lift}px;--wait:${i*.25}s">${levels(x,top,w,side,cut,i)}</g>`).join('');
-  s+=dimV(dx,top,base-1.5,ink)+text(dx-12,(top+base)/2,'2023',ink,fs,'end');
   /* same ruler, gold part: what 2024 added */
   s+=line(dx,top-cut,dx,top-1,'var(--gold)',5)+line(dx-7,top-cut,dx+7,top-cut,'var(--gold)')+text(dx-12,top-cut/2+fs*.35,'2024','var(--gold)',fs,'end');
   /* lens */
   const t=cut*Z,y0=cy-t/2;
   s+=line(x+w+side,top-cut/2,cx-r,cy,'var(--gold)',2);
   s+=`<clipPath id="c${W}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#c${W})">${rect(cx-r,cy-r,2*r,2*r,'#5A3422')}${rect(cx-r,y0+t,r*1.5,r*2,'var(--stone-300)')}${rect(cx+r*.5,y0+t,r*.3,r*2,'var(--brown-500)')}${rect(cx-r,y0+t,r*1.5,r*.07,'var(--stone-200)')}${[0,1,2,3].map(i=>levels(cx-r,y0+t,r*1.5,r*.3,t,i)).join('')}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--stone-100)" stroke-width="5"/>`;
-  s+=[0,1,2,3].map(i=>text(cx-r*.22,y0+t*(1-(i+.57)/4)+fs*.35,'Q'+(i+1),'var(--brown-900)',fs,'middle')).join('')+text(cx,cy+r+fs*1.8,`2024: +${DATA.growth}%`,'var(--gold)',fs*1.15,'middle')+text(cx,cy+r+fs*3.3,`Magnified ${Z} times`,ink,fs*.9,'middle');
+  s+=[0,1,2,3].map(i=>text(cx-r*.22,y0+t*(1-(i+.57)/4)+fs*.35,'Q'+(i+1),'var(--brown-900)',fs,'middle')).join('')+text(cx,cy+r+fs*1.8,`2024: +${DATA.growth}%`,'var(--gold)',fs*1.15,'middle')+text(cx,cy+r+fs*3.3,`Magnified ${Z} times`,ink,fs*.9,'middle')+'</g>';
   return s;
 }
 const gl='A tower standing for the 2023 economy. A crane sets four gold levels on top, one for each quarter of 2024 and drawn equal. Together they are 3.2% of the tower’s height. A lens shows them larger.';
 $('tower').innerHTML=
   svg(760,760,growth({W:760,H:760,Z:8,x:110,w:260,side:60,base:760,h:600,mast:400,jib:46,cx:600,cy:310,r:146,dx:78,fs:19,floors:12,cols:6}),gl,'d')+
   svg(360,500,growth({W:360,H:500,Z:6,x:56,w:118,side:28,base:500,h:400,mast:190,jib:28,cx:288,cy:200,r:62,dx:42,fs:15,floors:10,cols:4}),gl,'m');
+
+{
+  const box=$('tower'),bs=[...document.querySelectorAll('.key button')];let on='';
+  const show=y=>y?box.dataset.year=y:delete box.dataset.year;
+  bs.forEach(b=>{
+    const y=b.dataset.y;
+    b.onclick=()=>{on=on===y?'':y;bs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.y===on));show(on)};
+    b.onmouseenter=()=>show(y);b.onmouseleave=()=>show(on);
+    box.querySelectorAll(y==='2023'?'.was':'.new').forEach(g=>{g.onmouseenter=b.onmouseenter;g.onmouseleave=b.onmouseleave;g.onclick=b.onclick});
+  });
+}
 
 /* ---------- Investment ---------- */
 {
